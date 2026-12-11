@@ -1,7 +1,314 @@
 {
-  "title": "",
-  "author": "",
-  "cover": "",
-  "source": "",
-  "chapters": []
+ "title": "Modul Kuttab & Madrasah",
+ "author": "Budi Ashari, Lc. & M. Ilham Sembodo, S. Pd.",
+ "publisher": "Pustaka Nabawiyyah",
+ "year": 2023,
+ "totalWords": 51269,
+ "totalMinutes": 343,
+ "chapters": [
+  {
+   "id": "ch-02",
+   "part": "Kuttab",
+   "title": "Bermodal Keyakinan, Berharap Kebesaran",
+   "page": 7,
+   "words": 422,
+   "minutes": 3
+  },
+  {
+   "id": "ch-03",
+   "part": "Kuttab",
+   "title": "Kuttab",
+   "page": 9,
+   "words": 1560,
+   "minutes": 10
+  },
+  {
+   "id": "ch-04",
+   "part": "Kuttab",
+   "title": "Visi Rasulullah ﷺ untuk Generasi Abad 21",
+   "page": 17,
+   "words": 1477,
+   "minutes": 10
+  },
+  {
+   "id": "ch-05",
+   "part": "Kuttab",
+   "title": "Potret Akhir Generasi",
+   "page": 25,
+   "words": 1628,
+   "minutes": 11
+  },
+  {
+   "id": "ch-06",
+   "part": "Kuttab",
+   "title": "Karakter Imani",
+   "page": 34,
+   "words": 1788,
+   "minutes": 12
+  },
+  {
+   "id": "ch-07",
+   "part": "Kuttab",
+   "title": "Sentuhan Nabi dalam Mendidik Anak dan Para Pemuda",
+   "page": 44,
+   "words": 5261,
+   "minutes": 35
+  },
+  {
+   "id": "ch-08",
+   "part": "Kuttab",
+   "title": "Makkiyyah-Madaniyyah: Rahasia Urutan Kurikulum Nubuwwah (Kenabian)",
+   "page": 70,
+   "words": 3314,
+   "minutes": 22
+  },
+  {
+   "id": "ch-09",
+   "part": "Kuttab",
+   "title": "Menjadi Guru Seperti Rasulullah ﷺ",
+   "page": 89,
+   "words": 3286,
+   "minutes": 22
+  },
+  {
+   "id": "ch-10",
+   "part": "Kuttab",
+   "title": "Mengapa Harus Menghafal Al-Qur’an?",
+   "page": 107,
+   "words": 1272,
+   "minutes": 8
+  },
+  {
+   "id": "ch-11",
+   "part": "Kuttab",
+   "title": "Menuju Generasi Qur’ani",
+   "page": 113,
+   "words": 1890,
+   "minutes": 13
+  },
+  {
+   "id": "ch-12",
+   "part": "Kuttab",
+   "title": "Bagaimana Al-Qur’an Memprogram Hidup",
+   "page": 123,
+   "words": 920,
+   "minutes": 6
+  },
+  {
+   "id": "ch-13",
+   "part": "Kuttab",
+   "title": "Perbaikan Bumi di Antara Angka Tiga",
+   "page": 128,
+   "words": 1593,
+   "minutes": 11
+  },
+  {
+   "id": "ch-14",
+   "part": "Kuttab",
+   "title": "Surah ‘Al-Alaq",
+   "page": 136,
+   "words": 1258,
+   "minutes": 8
+  },
+  {
+   "id": "ch-15",
+   "part": "Kuttab",
+   "title": "Berkisah dalam Al-Qur’an",
+   "page": 144,
+   "words": 2557,
+   "minutes": 17
+  },
+  {
+   "id": "ch-16",
+   "part": "Kuttab",
+   "title": "Teknik Mengaplikasikan Kepribadian Qur’ani",
+   "page": 159,
+   "words": 932,
+   "minutes": 6
+  },
+  {
+   "id": "ch-17",
+   "part": "Kuttab",
+   "title": "Sains Juz 30",
+   "page": 165,
+   "words": 1015,
+   "minutes": 7
+  },
+  {
+   "id": "ch-18",
+   "part": "Kuttab",
+   "title": "Bahasa Peradaban Masa Depan, Bahasa Al-Qur’an",
+   "page": 170,
+   "words": 1303,
+   "minutes": 9
+  },
+  {
+   "id": "ch-19",
+   "part": "Kuttab",
+   "title": "Landasan Membaca dan Menulis",
+   "page": 177,
+   "words": 735,
+   "minutes": 5
+  },
+  {
+   "id": "ch-20",
+   "part": "Kuttab",
+   "title": "Landasan Bahasa",
+   "page": 181,
+   "words": 525,
+   "minutes": 4
+  },
+  {
+   "id": "ch-21",
+   "part": "Kuttab",
+   "title": "Landasan Berhitung",
+   "page": 185,
+   "words": 716,
+   "minutes": 5
+  },
+  {
+   "id": "ch-22",
+   "part": "Kuttab",
+   "title": "Landasan Keterampilan Hidup",
+   "page": 189,
+   "words": 742,
+   "minutes": 5
+  },
+  {
+   "id": "ch-23",
+   "part": "Kuttab",
+   "title": "Landasan Olahraga",
+   "page": 193,
+   "words": 842,
+   "minutes": 6
+  },
+  {
+   "id": "ch-25",
+   "part": "Madrasah",
+   "title": "Mukaddimah",
+   "page": 201,
+   "words": 341,
+   "minutes": 2
+  },
+  {
+   "id": "ch-26",
+   "part": "Madrasah",
+   "title": "Seutas Tali",
+   "page": 203,
+   "words": 264,
+   "minutes": 2
+  },
+  {
+   "id": "ch-27",
+   "part": "Madrasah",
+   "title": "Kelas Persiapan, Kuttab Mini",
+   "page": 205,
+   "words": 1214,
+   "minutes": 8
+  },
+  {
+   "id": "ch-28",
+   "part": "Madrasah",
+   "title": "Al-Hafizh di Madrasah Kami",
+   "page": 211,
+   "words": 960,
+   "minutes": 6
+  },
+  {
+   "id": "ch-29",
+   "part": "Madrasah",
+   "title": "Madrasah Syafi’iyyah",
+   "page": 216,
+   "words": 1641,
+   "minutes": 11
+  },
+  {
+   "id": "ch-30",
+   "part": "Madrasah",
+   "title": "Kurikulum Hadits",
+   "page": 225,
+   "words": 1697,
+   "minutes": 11
+  },
+  {
+   "id": "ch-32",
+   "part": "Madrasah",
+   "title": "Keseharian Nabi Untuk Keseharian Santri",
+   "page": 241,
+   "words": 1769,
+   "minutes": 12
+  },
+  {
+   "id": "ch-33",
+   "part": "Madrasah",
+   "title": "Kajian Ringan di Tahun Persiapan",
+   "page": 250,
+   "words": 718,
+   "minutes": 5
+  },
+  {
+   "id": "ch-34",
+   "part": "Madrasah",
+   "title": "Keistimewaan Hari Jumat",
+   "page": 254,
+   "words": 1537,
+   "minutes": 10
+  },
+  {
+   "id": "ch-35",
+   "part": "Madrasah",
+   "title": "Contoh Khutbah Jumat Tematik",
+   "page": 264,
+   "words": 720,
+   "minutes": 5
+  },
+  {
+   "id": "ch-36",
+   "part": "Madrasah",
+   "title": "Ilmu Wasail",
+   "page": 271,
+   "words": 421,
+   "minutes": 3
+  },
+  {
+   "id": "ch-37",
+   "part": "Madrasah",
+   "title": "Bahasa Arab Bahasa Peradaban",
+   "page": 274,
+   "words": 1014,
+   "minutes": 7
+  },
+  {
+   "id": "ch-38",
+   "part": "Madrasah",
+   "title": "Akademis di Madrasah Al-Fatih",
+   "page": 280,
+   "words": 1056,
+   "minutes": 7
+  },
+  {
+   "id": "ch-39",
+   "part": "Madrasah",
+   "title": "Tarbiyah Jasadiyyah",
+   "page": 286,
+   "words": 440,
+   "minutes": 3
+  },
+  {
+   "id": "ch-40",
+   "part": "Madrasah",
+   "title": "Santri-Santri yang Terlatih Mencari Nafkah dan Menafkahi",
+   "page": 289,
+   "words": 1411,
+   "minutes": 9
+  },
+  {
+   "id": "ch-41",
+   "part": "Madrasah",
+   "title": "Kurikulum Parenting Nabawiyah",
+   "page": 296,
+   "words": 1030,
+   "minutes": 7
+  }
+ ]
 }

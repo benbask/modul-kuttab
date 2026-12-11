@@ -1,106 +1,558 @@
-// Pemutar audiobook: membaca data/book.json lalu memutar bab berurutan.
-const $ = (id) => document.getElementById(id);
-const audio = $("audio");
+/* ============================================================
+   Modul Kuttab & Madrasah — audiobook interaktif
+   Suara: Web Speech API (TTS perangkat). Teks disorot per kalimat.
+   ============================================================ */
+(() => {
+  "use strict";
 
-let book = null;
-let chapters = [];
-let index = 0;
+  const $ = (s) => document.querySelector(s);
+  const synth = window.speechSynthesis;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
 
-const fmt = (s) => {
-  if (!Number.isFinite(s)) return "0:00";
-  const m = Math.floor(s / 60);
-  const r = Math.floor(s % 60);
-  return `${m}:${String(r).padStart(2, "0")}`;
-};
+  const ui = {
+    home: $("#view-home"), reader: $("#view-reader"),
+    heroAuthor: $("#heroAuthor"), heroStats: $("#heroStats"),
+    homeList: $("#homeList"), resumeBtn: $("#resumeBtn"),
+    rPart: $("#rPart"), rTitle: $("#rTitle"), rMeta: $("#rMeta"), rText: $("#rText"),
+    rPrev: $("#rPrev"), rNext: $("#rNext"),
+    player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
+    cPlay: $("#cPlay"), cPrev: $("#cPrev"), cNext: $("#cNext"),
+    cRate: $("#cRate"), cVoice: $("#cVoice"),
+    drawer: $("#drawer"), drawerList: $("#drawerList"),
+    toast: $("#toast"),
+  };
 
-function showEmpty() {
-  $("player").hidden = true;
-  $("chapters").hidden = true;
-  $("empty").hidden = false;
-}
+  const state = {
+    book: null,
+    chapters: [],
+    cache: new Map(),
+    id: null,
+    items: [],
+    spans: [],
+    idx: 0,
+    rate: Number(localStorage.getItem("mk:rate")) || 1,
+    voice: null,
+    playing: false,
+    paused: false,
+    loadingId: null,
+    suppressHash: false,
+    pendingPlay: false,
+  };
 
-function render() {
-  $("player").hidden = false;
-  $("empty").hidden = true;
-  $("title").textContent = book.title || "Tanpa judul";
-  $("author").textContent = book.author || "";
-  const cover = $("cover");
-  if (book.cover) {
-    cover.src = book.cover;
-    cover.hidden = false;
-  } else {
-    cover.hidden = true;
+  /* ---------------- util ---------------- */
+  const fmtMinutes = (m) => {
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? `${h} j ${r} m` : `${r} m`;
+  };
+  const num = (n) => n.toLocaleString("id-ID");
+
+  let toastTimer;
+  function toast(msg, ms = 2600) {
+    ui.toast.textContent = msg;
+    ui.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove("show"), ms);
   }
 
-  const list = $("list");
-  list.innerHTML = "";
-  chapters.forEach((c, i) => {
-    const li = document.createElement("li");
-    const name = document.createElement("b");
-    name.textContent = c.title || `Bab ${i + 1}`;
-    const dur = document.createElement("span");
-    dur.textContent = c.duration ? fmt(c.duration) : "";
-    li.append(name, dur);
-    li.onclick = () => load(i, true);
-    list.append(li);
-  });
-  $("chapters").hidden = chapters.length < 1;
-}
+  /* ---------------- kalimat ---------------- */
+  const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+    ? new Intl.Segmenter("id", { granularity: "sentence" })
+    : null;
 
-function load(i, play) {
-  if (!chapters.length) return;
-  index = (i + chapters.length) % chapters.length;
-  audio.src = chapters[index].file;
-  audio.load();
-  [...$("list").children].forEach((el, n) =>
-    el.classList.toggle("active", n === index)
-  );
-  $("status").textContent = chapters[index].title || "";
-  if (play) audio.play().catch(() => {});
-}
-
-function toggle() {
-  if (!audio.src) return;
-  if (audio.paused) audio.play().catch(() => {});
-  else audio.pause();
-}
-
-audio.addEventListener("play", () => ($("play").textContent = "⏸"));
-audio.addEventListener("pause", () => ($("play").textContent = "▶"));
-audio.addEventListener("ended", () => {
-  if (index < chapters.length - 1) load(index + 1, true);
-});
-audio.addEventListener("loadedmetadata", () => {
-  $("dur").textContent = fmt(audio.duration);
-  if (chapters[index] && !chapters[index].duration) {
-    chapters[index].duration = audio.duration;
-    const el = $("list").children[index];
-    if (el) el.lastChild.textContent = fmt(audio.duration);
+  function splitSentences(text) {
+    const out = [];
+    if (segmenter) {
+      for (const s of segmenter.segment(text)) {
+        const t = s.segment.trim();
+        if (t) out.push(t);
+      }
+    } else {
+      const parts = text.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g) || [text];
+      parts.forEach((p) => p.trim() && out.push(p.trim()));
+    }
+    // pecah kalimat yang kepanjangan agar sorotan tetap rapat
+    const capped = [];
+    for (const s of out) {
+      if (s.length <= 420) { capped.push(s); continue; }
+      let rest = s;
+      while (rest.length > 420) {
+        let cut = rest.lastIndexOf("; ", 420);
+        if (cut < 200) cut = rest.lastIndexOf(", ", 420);
+        if (cut < 200) cut = rest.lastIndexOf(" ", 420);
+        if (cut < 120) cut = 420;
+        capped.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1);
+      }
+      if (rest.trim()) capped.push(rest.trim());
+    }
+    return capped;
   }
-});
-audio.addEventListener("timeupdate", () => {
-  $("cur").textContent = fmt(audio.currentTime);
-  const p = audio.duration ? (audio.currentTime / audio.duration) * 1000 : 0;
-  $("seek").value = String(p);
-});
-$("seek").addEventListener("input", (e) => {
-  if (audio.duration) audio.currentTime = (e.target.value / 1000) * audio.duration;
-});
-$("play").onclick = toggle;
-$("prev").onclick = () => load(index - 1, true);
-$("next").onclick = () => load(index + 1, true);
 
-fetch("data/book.json", { cache: "no-store" })
-  .then((r) => (r.ok ? r.json() : null))
-  .then((data) => {
-    if (!data || !Array.isArray(data.chapters) || !data.chapters.length) {
-      showEmpty();
-      $("status").textContent = "kosong";
+  // simbol ﷺ tidak tersedia di banyak font web → tampilkan sebagai SAW
+  const display = (t) =>
+    t.replace(/\s*ﷺ\s*/g, " SAW ")
+      .replace(/\s+([,.;:!?])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+  const spoken = (t) =>
+    t.replace(/ﷺ/g, "")
+      .replace(/[`]/g, "")
+      .replace(/\u00ad/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  /* ---------------- data ---------------- */
+  async function boot() {
+    try {
+      const res = await fetch("data/book.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(res.status);
+      const book = await res.json();
+      state.book = book;
+      state.chapters = book.chapters;
+      paintHome();
+      route();
+    } catch (e) {
+      ui.homeList.innerHTML = `<p class="lede">Gagal memuat data buku (${e.message}).</p>`;
+    }
+  }
+
+  function paintHome() {
+    const b = state.book;
+    ui.heroAuthor.textContent = b.author + " · " + b.publisher + " " + b.year;
+    ui.heroStats.textContent =
+      `${state.chapters.length} bab · ${num(b.totalWords)} kata · ± ${fmtMinutes(b.totalMinutes)} dibacakan`;
+
+    const last = LS.get("mk:last", null);
+    if (last && last.id) {
+      const ch = state.chapters.find((c) => c.id === last.id);
+      if (ch) {
+        ui.resumeBtn.hidden = false;
+        ui.resumeBtn.textContent = `Lanjutkan: ${display(ch.title)}`;
+        ui.resumeBtn.onclick = () => go(ch.id, true);
+      }
+    }
+
+    const groups = [
+      ["Kuttab", state.chapters.filter((c) => c.part === "Kuttab")],
+      ["Madrasah", state.chapters.filter((c) => c.part === "Madrasah")],
+    ];
+    ui.homeList.innerHTML = "";
+    for (const [name, list] of groups) {
+      if (!list.length) continue;
+      const sec = document.createElement("section");
+      const head = document.createElement("div");
+      head.className = "part-title";
+      head.innerHTML = `<h2>${name}</h2><span>${list.length} bab · ${fmtMinutes(
+        list.reduce((a, c) => a + c.minutes, 0)
+      )}</span>`;
+      const cards = document.createElement("div");
+      cards.className = "cards";
+
+      list.forEach((ch, i) => {
+        const n = state.chapters.indexOf(ch) + 1;
+        const card = document.createElement("button");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="card-num">${String(n).padStart(2, "0")}</span>
+          <span class="card-body">
+            <span class="card-title">${display(ch.title)}</span>
+            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span></span>
+          </span>`;
+        card.onclick = () => go(ch.id, true);
+        cards.append(card);
+      });
+
+      sec.append(head, cards);
+      ui.homeList.append(sec);
+    }
+
+    // drawer
+    ui.drawerList.innerHTML = "";
+    for (const [name, list] of groups) {
+      if (!list.length) continue;
+      const label = document.createElement("div");
+      label.className = "dl-part";
+      label.textContent = name;
+      ui.drawerList.append(label);
+      list.forEach((ch) => {
+        const b = document.createElement("button");
+        b.className = "dl-item";
+        b.dataset.id = ch.id;
+        b.innerHTML = `<span>${display(ch.title)}</span><small>${ch.minutes}m</small>`;
+        b.onclick = () => { closeDrawer(); go(ch.id, true); };
+        ui.drawerList.append(b);
+      });
+    }
+  }
+
+  /* ---------------- router ---------------- */
+  function go(id, play) {
+    state.pendingPlay = !!play;
+    const target = "#/" + id;
+    if (location.hash === target) { route(); return; }
+    location.hash = target;
+  }
+
+  function route() {
+    const id = (location.hash || "").replace(/^#\/?/, "");
+    if (!id) {
+      stop();
+      ui.reader.hidden = true;
+      ui.home.hidden = false;
+      ui.player.hidden = true;
+      document.title = "Modul Kuttab & Madrasah — Audiobook Interaktif";
       return;
     }
-    book = data;
-    chapters = data.chapters;
-    render();
-    load(0, false);
-  })
-  .catch(showEmpty);
+    showChapter(id);
+  }
+
+  async function showChapter(id) {
+    if (!state.chapters.some((c) => c.id === id)) { location.hash = "#/"; return; }
+    stop();
+    const play = state.pendingPlay;
+    state.pendingPlay = false;
+
+    let data = state.cache.get(id);
+    if (!data) {
+      state.loadingId = id;
+      try {
+        const res = await fetch(`data/chapters/${id}.json`, { cache: "no-cache" });
+        if (!res.ok) throw new Error(res.status);
+        data = await res.json();
+        state.cache.set(id, data);
+      } catch (e) {
+        toast("Gagal memuat bab. Coba muat ulang.");
+        return;
+      } finally {
+        if (state.loadingId === id) state.loadingId = null;
+      }
+    }
+
+    state.id = id;
+    const ch = state.chapters.find((c) => c.id === id);
+
+    ui.home.hidden = true;
+    ui.reader.hidden = false;
+    ui.player.hidden = false;
+    ui.rPart.textContent = ch.part + " · Bab " + (state.chapters.indexOf(ch) + 1);
+    ui.rTitle.textContent = display(ch.title);
+    ui.rMeta.textContent = `Halaman ${ch.page} · ${num(ch.words)} kata · ± ${ch.minutes} menit`;
+    ui.pTitle.textContent = display(ch.title);
+    ui.pStatus.textContent = "siap";
+    document.title = display(ch.title) + " — Modul Kuttab";
+    drawerActive(id);
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    buildText(data);
+    const saved = LS.get("mk:pos:" + id, null);
+    select(Math.min(saved?.idx ?? 0, Math.max(0, state.items.length - 1)), false);
+    updateBar();
+
+    if (play) speak(state.idx);
+    if (location.hash !== "#/" + id) {
+      state.suppressHash = true;
+      location.hash = "#/" + id;
+    }
+  }
+
+  function buildText(data) {
+    ui.rText.innerHTML = "";
+    state.items = [];
+    state.spans = [];
+
+    data.paragraphs.forEach((para) => {
+      const p = document.createElement("p");
+      for (const s of splitSentences(para)) {
+        const i = state.items.length;
+        state.items.push({ text: s });
+        const span = document.createElement("span");
+        span.className = "s";
+        span.textContent = display(s) + " ";
+        span.dataset.i = String(i);
+        span.onclick = () => speak(i);
+        state.spans.push(span);
+        p.append(span);
+      }
+      if (p.childNodes.length) ui.rText.append(p);
+    });
+
+    if (!state.items.length) {
+      const note = document.createElement("p");
+      note.className = "gloss";
+      note.textContent = "Bab ini berupa tabel/gambar pada buku asli, sehingga tidak bisa dibacakan.";
+      ui.rText.append(note);
+    }
+  }
+
+  /* ---------------- pemutar ---------------- */
+  let utter = null;
+  let session = 0;
+
+  function clearPaint() {
+    state.spans.forEach((s) => s.classList.remove("on"));
+  }
+
+  function select(i, scroll = true) {
+    if (!state.items.length) return;
+    i = Math.max(0, Math.min(i, state.items.length - 1));
+    state.idx = i;
+    clearPaint();
+    const span = state.spans[i];
+    if (!span) return;
+    span.classList.add("on");
+    if (scroll) {
+      const r = span.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > window.innerHeight - 110) {
+        span.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+    updateBar();
+    savePos();
+  }
+
+  function updateBar() {
+    const p = state.items.length ? ((state.idx + 1) / state.items.length) * 100 : 0;
+    ui.pBar.style.width = p.toFixed(1) + "%";
+    ui.pStatus.textContent = state.items.length
+      ? `kalimat ${state.idx + 1} / ${state.items.length}`
+      : "tanpa teks";
+  }
+
+  function savePos() {
+    if (!state.id) return;
+    LS.set("mk:pos:" + state.id, { idx: state.idx, at: Date.now() });
+    LS.set("mk:last", { id: state.id, idx: state.idx, at: Date.now() });
+  }
+
+  function speak(i) {
+    if (!state.items.length) { toast("Bab ini tidak punya teks untuk dibacakan."); return; }
+    if (!synth) { toast("Perangkat ini tidak mendukung pembacaan suara."); return; }
+
+    i = Math.max(0, Math.min(i, state.items.length - 1));
+    const token = ++session;
+    synth.cancel();
+    select(i);
+
+    setTimeout(() => {
+      if (token !== session) return;
+      const u = new SpeechSynthesisUtterance(spoken(state.items[i].text));
+      u.lang = "id-ID";
+      u.rate = state.rate;
+      u.pitch = 1;
+      if (state.voice) u.voice = state.voice;
+
+      u.onstart = () => {
+        if (token !== session) return;
+        state.playing = true;
+        state.paused = false;
+        paintPlay(true);
+      };
+      u.onend = () => {
+        if (token !== session) return;
+        if (i + 1 < state.items.length) speak(i + 1);
+        else finishChapter();
+      };
+      u.onerror = (e) => {
+        if (token !== session) return;
+        if (e.error === "interrupted" || e.error === "canceled") return;
+        state.playing = false;
+        paintPlay(false);
+        if (e.error === "not-allowed") toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
+      };
+
+      utter = u;
+      synth.speak(u);
+      state.playing = true;
+      paintPlay(true);
+    }, 40);
+  }
+
+  function stop() {
+    session++;
+    if (synth) synth.cancel();
+    state.playing = false;
+    state.paused = false;
+    paintPlay(false);
+    if (state.id) savePos();
+  }
+
+  function pause() {
+    session++;
+    if (synth) { synth.pause(); synth.cancel(); }
+    state.playing = false;
+    state.paused = true;
+    paintPlay(false);
+    savePos();
+  }
+
+  function toggle() {
+    if (state.playing) { pause(); return; }
+    if (state.paused) { speak(state.idx); return; }
+    speak(state.idx);
+  }
+
+  function paintPlay(on) {
+    ui.player.classList.toggle("playing", on);
+    ui.cPlay.textContent = on ? "❚❚" : "▶";
+    ui.cPlay.setAttribute("aria-label", on ? "Jeda" : "Putar");
+  }
+
+  function finishChapter() {
+    state.playing = false;
+    paintPlay(false);
+    LS.set("mk:done:" + state.id, true);
+    const n = state.chapters.findIndex((c) => c.id === state.id);
+    const next = state.chapters[n + 1];
+    if (next) {
+      toast("Lanjut: " + display(next.title));
+      setTimeout(() => go(next.id, true), 700);
+    } else {
+      toast("Alhamdulillah, buku selesai dibacakan.");
+      ui.pStatus.textContent = "selesai";
+    }
+  }
+
+  function step(delta) {
+    if (!state.items.length) return;
+    const wasPlaying = state.playing;
+    const target = state.idx + delta;
+    if (wasPlaying) speak(target);
+    else select(Math.max(0, Math.min(target, state.items.length - 1)));
+  }
+
+  function chapterStep(delta) {
+    const n = state.chapters.findIndex((c) => c.id === state.id);
+    const target = state.chapters[n + delta];
+    if (!target) return;
+    go(target.id, true);
+  }
+
+  /* ---------------- suara: daftar voice ---------------- */
+  function voiceScore(v) {
+    let s = 0;
+    if (/^id(-|_)?/i.test(v.lang)) s += 6;
+    if (/indonesi/i.test(v.name)) s += 5;
+    if (/^ms(-|_)/i.test(v.lang)) s += 1;
+    if (v.localService) s += 1;
+    if (/google|natural|neural|online/i.test(v.name)) s += 2;
+    return s;
+  }
+
+  function loadVoices() {
+    if (!synth) return;
+    const all = synth.getVoices();
+    if (!all.length) return;
+
+    const sorted = all.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+    const saved = localStorage.getItem("mk:voice");
+    const id = sorted.find((v) => v.voiceURI === saved);
+    const chosen = id || sorted.find((v) => voiceScore(v) >= 6) || sorted[0];
+    state.voice = chosen || null;
+
+    ui.cVoice.innerHTML = "";
+    sorted.slice(0, 24).forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v.voiceURI;
+      o.textContent = `${v.name} — ${v.lang}`;
+      if (chosen && v.voiceURI === chosen.voiceURI) o.selected = true;
+      ui.cVoice.append(o);
+    });
+
+    const hasIndonesian = all.some((v) => /^id/i.test(v.lang));
+    if (!hasIndonesian && !localStorage.getItem("mk:warned")) {
+      localStorage.setItem("mk:warned", "1");
+      toast("Suara bahasa Indonesia belum terpasang di perangkat ini. Pilih suara lain di panel bawah.", 6000);
+    }
+  }
+
+  /* ---------------- tema, ukuran huruf ---------------- */
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    $("#themeBtn").textContent = t === "light" ? "☀" : "☾";
+    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f6f3ec" : "#0c0e11";
+  }
+  function cycleSize() {
+    const sizes = ["18px", "19.5px", "21.5px"];
+    const idx = Number(localStorage.getItem("mk:size") || 1);
+    const next = (idx + 1) % sizes.length;
+    localStorage.setItem("mk:size", String(next));
+    document.documentElement.style.setProperty("--prose", sizes[next]);
+  }
+
+  function drawerActive(id) {
+    ui.drawerList.querySelectorAll(".dl-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.id === id);
+    });
+  }
+  function openDrawer() { ui.drawer.hidden = false; }
+  function closeDrawer() { ui.drawer.hidden = true; }
+
+  /* ---------------- event ---------------- */
+  ui.cPlay.onclick = toggle;
+  ui.cPrev.onclick = () => step(-1);
+  ui.cNext.onclick = () => step(1);
+  ui.rPrev.onclick = () => chapterStep(-1);
+  ui.rNext.onclick = () => chapterStep(1);
+  $("#startBtn").onclick = () => go(state.chapters[0].id, true);
+  $("#menuBtn").onclick = openDrawer;
+  $("#drawerClose").onclick = closeDrawer;
+  ui.drawer.onclick = (e) => { if (e.target === ui.drawer) closeDrawer(); };
+  $("#themeBtn").onclick = () => {
+    const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    localStorage.setItem("mk:theme", t);
+    applyTheme(t);
+  };
+  $("#sizeBtn").onclick = cycleSize;
+
+  ui.cRate.onchange = () => {
+    state.rate = Number(ui.cRate.value);
+    localStorage.setItem("mk:rate", String(state.rate));
+    if (state.playing) speak(state.idx);
+  };
+
+  ui.cVoice.onchange = () => {
+    const uri = ui.cVoice.value;
+    const v = (synth?.getVoices() || []).find((x) => x.voiceURI === uri);
+    if (!v) return;
+    state.voice = v;
+    localStorage.setItem("mk:voice", uri);
+    toast(`Suara: ${v.name}`);
+    if (state.playing) speak(state.idx);
+  };
+
+  window.addEventListener("hashchange", () => {
+    if (state.suppressHash) { state.suppressHash = false; return; }
+    route();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    else if (e.key === "Escape") closeDrawer();
+  });
+
+  window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+
+  if (synth) {
+    loadVoices();
+    synth.addEventListener?.("voiceschanged", loadVoices);
+    synth.onvoiceschanged = loadVoices;
+  }
+
+  // terapkan preferensi
+  applyTheme(localStorage.getItem("mk:theme") || "dark");
+  {
+    const sizes = ["18px", "19.5px", "21.5px"];
+    const idx = Number(localStorage.getItem("mk:size") || 1);
+    document.documentElement.style.setProperty("--prose", sizes[idx]);
+  }
+  ui.cRate.value = String(state.rate);
+
+  boot();
+})();

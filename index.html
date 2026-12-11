@@ -3,47 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modul Kuttab — Audiobook</title>
-<meta name="description" content="Audiobook interaktif Modul Kuttab.">
+<title>Modul Kuttab &amp; Madrasah — Audiobook Interaktif</title>
+<meta name="description" content="Audiobook interaktif Modul Kuttab & Madrasah: teks tersorot mengikuti suara, per bab.">
+<meta name="theme-color" content="#0d0f12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <main class="shell">
-    <header class="head">
-      <p class="eyebrow">Audiobook</p>
-      <h1>Modul Kuttab</h1>
-      <p class="sub">Satu buku. Satu pemutar. Tinggal unggah.</p>
-    </header>
+<div class="app">
 
-    <section id="player" class="player" hidden>
-      <img id="cover" class="cover" alt="">
-      <div class="meta">
-        <h2 id="title"></h2>
-        <p id="author" class="author"></p>
-        <div class="controls">
-          <button id="prev" class="btn" title="Sebelumnya">⏮</button>
-          <button id="play" class="btn primary" title="Putar">▶</button>
-          <button id="next" class="btn" title="Berikutnya">⏭</button>
+  <header class="top">
+    <button id="menuBtn" class="icon-btn" aria-label="Daftar bab">☰</button>
+    <a href="#/" class="brand">
+      <span class="brand-mark">MK</span>
+      <span class="brand-text">
+        <b>Modul Kuttab</b>
+        <small>&amp; Madrasah</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <button id="sizeBtn" class="icon-btn" aria-label="Ukuran huruf">A</button>
+      <button id="themeBtn" class="icon-btn" aria-label="Ganti tema">☾</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-cover"><span>MK</span></div>
+        <div class="hero-text">
+          <p class="eyebrow">Audiobook interaktif</p>
+          <h1>Modul Kuttab<br><em>&amp; Madrasah</em></h1>
+          <p id="heroAuthor" class="byline"></p>
+          <p class="lede">Teks buku utuh, dibacakan langsung oleh perangkat. Kalimat yang sedang dibaca ikut tersorot — bisa dimulai dari mana saja.</p>
+          <div class="hero-cta">
+            <button id="startBtn" class="btn primary">▶ Mulai mendengarkan</button>
+            <button id="resumeBtn" class="btn ghost" hidden>Lanjutkan</button>
+          </div>
+          <p id="heroStats" class="stats"></p>
         </div>
-        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi">
-        <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
       </div>
+
+      <div id="homeList" class="home-list"></div>
     </section>
 
-    <section id="empty" class="empty">
-      <p>Belum ada audio. Taruh berkas di <code>assets/audio/</code> lalu isi <code>data/book.json</code>.</p>
+    <!-- READER -->
+    <section id="view-reader" class="view" hidden>
+      <article class="reader">
+        <header class="reader-head">
+          <p class="eyebrow" id="rPart"></p>
+          <h1 id="rTitle"></h1>
+          <p class="meta" id="rMeta"></p>
+        </header>
+        <div id="rText" class="prose" tabindex="0"></div>
+        <footer class="reader-foot">
+          <button id="rPrev" class="btn ghost">← Bab sebelumnya</button>
+          <button id="rNext" class="btn ghost">Bab berikutnya →</button>
+        </footer>
+      </article>
     </section>
-
-    <nav id="chapters" class="chapters" hidden>
-      <h3>Daftar Bab</h3>
-      <ol id="list"></ol>
-    </nav>
-
-    <footer class="foot">
-      <span id="status">menunggu</span>
-    </footer>
   </main>
-  <audio id="audio" preload="metadata"></audio>
-  <script src="assets/app.js"></script>
+
+  <!-- PLAYER -->
+  <div id="player" class="player" hidden>
+    <div class="player-info">
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="player-meta">
+        <b id="pTitle">—</b>
+        <span id="pStatus">siap</span>
+      </div>
+    </div>
+    <div class="player-controls">
+      <button id="cPrev" class="icon-btn" aria-label="Kalimat sebelumnya">⏮</button>
+      <button id="cPlay" class="play-btn" aria-label="Putar">▶</button>
+      <button id="cNext" class="icon-btn" aria-label="Kalimat berikutnya">⏭</button>
+    </div>
+    <div class="player-side">
+      <label class="speed">
+        <span>Kecepatan</span>
+        <select id="cRate">
+          <option value="0.75">0.75×</option>
+          <option value="0.9">0.9×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.15">1.15×</option>
+          <option value="1.3">1.3×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
+      <label class="voice">
+        <span>Suara</span>
+        <select id="cVoice"></select>
+      </label>
+    </div>
+    <div class="player-progress"><i id="pBar"></i></div>
+  </div>
+
+  <!-- DRAWER -->
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <b>Daftar Bab</b>
+        <button id="drawerClose" class="icon-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div id="drawerList" class="drawer-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script src="assets/app.js"></script>
 </body>
 </html>
