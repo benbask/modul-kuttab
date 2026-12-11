@@ -29,9 +29,11 @@
     book: null,
     chapters: [],
     cache: new Map(),
+    audioMap: {},
     id: null,
     items: [],
     spans: [],
+    times: [],
     idx: 0,
     rate: Number(localStorage.getItem("mk:rate")) || 1,
     voice: null,
@@ -40,6 +42,9 @@
     loadingId: null,
     suppressHash: false,
     pendingPlay: false,
+    mode: "tts",
+    audio: null,
+    audioSec: 0,
   };
 
   /* ---------------- util ---------------- */
@@ -113,6 +118,10 @@
       const book = await res.json();
       state.book = book;
       state.chapters = book.chapters;
+      try {
+        const a = await fetch("data/audio.json", { cache: "no-cache" });
+        if (a.ok) state.audioMap = await a.json();
+      } catch {}
       paintHome();
       route();
     } catch (e) {
@@ -248,8 +257,23 @@
     window.scrollTo({ top: 0, behavior: "auto" });
 
     buildText(data);
+    const info = state.audioMap[id];
+    state.mode = info ? "mp3" : "tts";
+    state.audioSec = info ? info.t : 0;
+    computeTimes();
     const saved = LS.get("mk:pos:" + id, null);
     select(Math.min(saved?.idx ?? 0, Math.max(0, state.items.length - 1)), false);
+    if (state.mode === "mp3") {
+      const a = ensureAudio();
+      const src = `assets/audio/chapters/${id}.mp3`;
+      if (!a.src.endsWith(src)) a.src = src;
+      a.playbackRate = state.rate;
+      const t = Number(saved?.t);
+      a.currentTime = t > 0 && t < state.audioSec - 2 ? t : (state.times[state.idx] || 0);
+      setVoiceUiMp3(true);
+    } else {
+      setVoiceUiMp3(false);
+    }
     updateBar();
 
     if (play) speak(state.idx);
@@ -288,6 +312,69 @@
     }
   }
 
+  /* estimasi waktu mulai tiap kalimat untuk mode MP3 (proporsi jumlah karakter) */
+  function computeTimes() {
+    const total = state.items.reduce((a, it) => a + it.text.length, 0) || 1;
+    const scale = state.audioSec / total;
+    let acc = 0;
+    state.times = state.items.map((it) => {
+      const t = acc * scale;
+      acc += it.text.length;
+      return t;
+    });
+  }
+
+  function ensureAudio() {
+    if (state.audio) return state.audio;
+    const a = new Audio();
+    a.preload = "metadata";
+    a.addEventListener("play", () => {
+      if (state.id) {
+        state.playing = true;
+        state.paused = false;
+        paintPlay(true);
+      }
+    });
+    a.addEventListener("pause", () => {
+      if (state.id && !a.ended) {
+        state.playing = false;
+        state.paused = true;
+        paintPlay(false);
+        savePos();
+      }
+    });
+    a.addEventListener("ended", () => {
+      if (state.id) finishChapter();
+    });
+    a.addEventListener("error", () => {
+      if (!state.id || state.mode !== "mp3" || !a.src) return;
+      toast("Audio bab ini gagal dimuat — coba muat ulang halaman.");
+      state.playing = false;
+      paintPlay(false);
+    });
+    a.addEventListener("timeupdate", () => {
+      if (state.mode !== "mp3" || !state.times.length || a.seeking) return;
+      const t = a.currentTime;
+      let i = state.times.length - 1;
+      while (i > 0 && state.times[i] > t + 0.15) i--;
+      if (i !== state.idx) select(i);
+    });
+    state.audio = a;
+    return a;
+  }
+
+  function setVoiceUiMp3(on) {
+    ui.cVoice.disabled = on;
+    if (on) {
+      ui.cVoice.innerHTML = "";
+      const o = document.createElement("option");
+      o.textContent = "Sadaltager — MP3 (Gemini)";
+      ui.cVoice.append(o);
+    } else {
+      loadVoices();
+    }
+  }
+
   /* ---------------- pemutar ---------------- */
   let utter = null;
   let session = 0;
@@ -317,19 +404,21 @@
   function updateBar() {
     const p = state.items.length ? ((state.idx + 1) / state.items.length) * 100 : 0;
     ui.pBar.style.width = p.toFixed(1) + "%";
-    ui.pStatus.textContent = state.items.length
-      ? `kalimat ${state.idx + 1} / ${state.items.length}`
-      : "tanpa teks";
+    ui.pStatus.textContent = !state.items.length
+      ? "tanpa teks"
+      : (state.mode === "mp3" ? "MP3 · " : "") + `kalimat ${state.idx + 1} / ${state.items.length}`;
   }
 
   function savePos() {
     if (!state.id) return;
-    LS.set("mk:pos:" + state.id, { idx: state.idx, at: Date.now() });
+    const t = state.mode === "mp3" && state.audio ? Math.floor(state.audio.currentTime) : undefined;
+    LS.set("mk:pos:" + state.id, { idx: state.idx, t, at: Date.now() });
     LS.set("mk:last", { id: state.id, idx: state.idx, at: Date.now() });
   }
 
   function speak(i) {
     if (!state.items.length) { toast("Bab ini tidak punya teks untuk dibacakan."); return; }
+    if (state.mode === "mp3") { speakMp3(i); return; }
     if (!synth) { toast("Perangkat ini tidak mendukung pembacaan suara."); return; }
 
     i = Math.max(0, Math.min(i, state.items.length - 1));
@@ -371,9 +460,22 @@
     }, 40);
   }
 
+  function speakMp3(i) {
+    const a = ensureAudio();
+    if (!a.src) return;
+    i = Math.max(0, Math.min(i, state.items.length - 1));
+    select(i);
+    a.playbackRate = state.rate;
+    a.currentTime = state.times[i] || 0;
+    a.play().catch(() => {
+      toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
+    });
+  }
+
   function stop() {
     session++;
     if (synth) synth.cancel();
+    if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = false;
     paintPlay(false);
@@ -383,6 +485,7 @@
   function pause() {
     session++;
     if (synth) { synth.pause(); synth.cancel(); }
+    if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = true;
     paintPlay(false);
@@ -390,6 +493,13 @@
   }
 
   function toggle() {
+    if (state.mode === "mp3") {
+      const a = ensureAudio();
+      if (!a.src) { speak(state.idx); return; }
+      if (a.paused) a.play().catch(() => {});
+      else a.pause();
+      return;
+    }
     if (state.playing) { pause(); return; }
     if (state.paused) { speak(state.idx); return; }
     speak(state.idx);
@@ -419,9 +529,13 @@
   function step(delta) {
     if (!state.items.length) return;
     const wasPlaying = state.playing;
-    const target = state.idx + delta;
-    if (wasPlaying) speak(target);
-    else select(Math.max(0, Math.min(target, state.items.length - 1)));
+    const target = Math.max(0, Math.min(state.idx + delta, state.items.length - 1));
+    if (wasPlaying) {
+      speak(target);
+    } else {
+      select(target);
+      if (state.mode === "mp3" && state.audio?.src) state.audio.currentTime = state.times[target] || 0;
+    }
   }
 
   function chapterStep(delta) {
@@ -511,10 +625,12 @@
   ui.cRate.onchange = () => {
     state.rate = Number(ui.cRate.value);
     localStorage.setItem("mk:rate", String(state.rate));
+    if (state.mode === "mp3" && state.audio) { state.audio.playbackRate = state.rate; return; }
     if (state.playing) speak(state.idx);
   };
 
   ui.cVoice.onchange = () => {
+    if (state.mode === "mp3") return;
     const uri = ui.cVoice.value;
     const v = (synth?.getVoices() || []).find((x) => x.voiceURI === uri);
     if (!v) return;
@@ -537,7 +653,7 @@
     else if (e.key === "Escape") closeDrawer();
   });
 
-  window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+  window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); if (state.audio) state.audio.pause(); });
 
   if (synth) {
     loadVoices();

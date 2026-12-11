@@ -6,7 +6,8 @@ Audiobook interaktif untuk satu buku: **Modul Kuttab & Madrasah** (Budi Ashari, 
 
 ## Cara kerja
 
-- Teks lengkap buku (38 bab) dibacakan dengan **TTS perangkat** (Web Speech API) — tanpa berkas audio, tanpa API key.
+- **Bab bersuara MP3** (lihat `data/audio.json`) diputar dari rekaman naratif **Sadaltager** (Gemini 3.8 Flash TTS, free tier) — sorotan kalimat memakai estimasi proporsi karakter terhadap durasi rekaman.
+- Bab tanpa rekaman dibacakan dengan **TTS perangkat** (Web Speech API) — tanpa berkas audio, tanpa API key.
 - Kalimat yang sedang dibaca **tersorot** dan halaman ikut menggulir. Ketuk kalimat mana pun untuk mulai dari situ.
 - Posisi terakhir, kecepatan, pilihan suara, tema, dan ukuran huruf disimpan di perangkat.
 - Bab otomatis berlanjut ke bab berikutnya setelah selesai.
@@ -16,8 +17,10 @@ Audiobook interaktif untuk satu buku: **Modul Kuttab & Madrasah** (Budi Ashari, 
 ```
 index.html              halaman utama (beranda + pembaca)
 assets/style.css        tampilan (tema gelap/terang, responsif)
-assets/app.js           logika pembaca + TTS
+assets/app.js           logika pembaca (MP3 + TTS perangkat)
+assets/audio/chapters/  rekaman MP3 per bab (48 kbps, mono)
 data/book.json          daftar bab, jumlah kata, estimasi durasi
+data/audio.json         manifest rekaman: { "ch-XX": { t: detik, b: byte, voice } }
 data/chapters/ch-XX.json  teks per bab (paragraf)
 ```
 
@@ -43,6 +46,7 @@ node build2.mjs      # -> data/book.json + data/chapters/*.json
 
 ## Catatan
 
-- Suara mengikuti perangkat. Di Windows/Edge tersedia "Microsoft Andika" (id-ID); di Android/iOS gunakan paket suara Indonesia bawaan.
+- Rekaman MP3 dibuat dengan Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`, suara `Sadaltager`, gaya "calm, warm, engaging Indonesian audiobook narrator"), teks dipotong ≤ 6.000 karakter per request, PCM 24 kHz digabung lalu dikodekan ke MP3 48 kbps. Free tier Gemini dibatasi ±10 request/hari (reset pukul 15:00 WIB).
+- Suara TTS perangkat mengikuti perangkat. Di Windows/Edge tersedia "Microsoft Andika" (id-ID); di Android/iOS gunakan paket suara Indonesia bawaan.
 - Bila perangkat belum punya suara Indonesia, pilih suara lain lewat menu **Suara** di pemutar.
 - Buku ini karya berhak cipta; halaman ini publik, jadi pertimbangkan sendiri soal izin sebelum membagikan tautannya.
