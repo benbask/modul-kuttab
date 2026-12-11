@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul Kuttab — Audiobook</title>
+<meta name="description" content="Audiobook interaktif Modul Kuttab.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="head">
+      <p class="eyebrow">Audiobook</p>
+      <h1>Modul Kuttab</h1>
+      <p class="sub">Satu buku. Satu pemutar. Tinggal unggah.</p>
+    </header>
+
+    <section id="player" class="player" hidden>
+      <img id="cover" class="cover" alt="">
+      <div class="meta">
+        <h2 id="title"></h2>
+        <p id="author" class="author"></p>
+        <div class="controls">
+          <button id="prev" class="btn" title="Sebelumnya">⏮</button>
+          <button id="play" class="btn primary" title="Putar">▶</button>
+          <button id="next" class="btn" title="Berikutnya">⏭</button>
+        </div>
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi">
+        <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+      </div>
+    </section>
+
+    <section id="empty" class="empty">
+      <p>Belum ada audio. Taruh berkas di <code>assets/audio/</code> lalu isi <code>data/book.json</code>.</p>
+    </section>
+
+    <nav id="chapters" class="chapters" hidden>
+      <h3>Daftar Bab</h3>
+      <ol id="list"></ol>
+    </nav>
+
+    <footer class="foot">
+      <span id="status">menunggu</span>
+    </footer>
+  </main>
+  <audio id="audio" preload="metadata"></audio>
+  <script src="assets/app.js"></script>
+</body>
+</html>
