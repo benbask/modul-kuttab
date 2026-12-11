@@ -261,6 +261,19 @@
     state.mode = info ? "mp3" : "tts";
     state.audioSec = info ? info.t : 0;
     computeTimes();
+    if (state.mode === "mp3") {
+      // timing per kalimat hasil alignment (jeda napas) bila tersedia
+      try {
+        const r = await fetch(`assets/audio/chapters/${id}.times.json`, { cache: "no-cache" });
+        if (r.ok) {
+          const j = await r.json();
+          if (Array.isArray(j.times) && j.times.length === state.items.length) {
+            state.times = j.times;
+            if (j.dur) state.audioSec = j.dur;
+          }
+        }
+      } catch {}
+    }
     const saved = LS.get("mk:pos:" + id, null);
     select(Math.min(saved?.idx ?? 0, Math.max(0, state.items.length - 1)), false);
     if (state.mode === "mp3") {
