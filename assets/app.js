@@ -169,7 +169,7 @@
           <span class="card-num">${String(n).padStart(2, "0")}</span>
           <span class="card-body">
             <span class="card-title">${display(ch.title)}</span>
-            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span></span>
+            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span><span>${state.audioMap[ch.id] ? "MP3" : "TTS"}</span></span>
           </span>`;
         card.onclick = () => go(ch.id, true);
         cards.append(card);
@@ -191,7 +191,7 @@
         const b = document.createElement("button");
         b.className = "dl-item";
         b.dataset.id = ch.id;
-        b.innerHTML = `<span>${display(ch.title)}</span><small>${ch.minutes}m</small>`;
+        b.innerHTML = `<span>${display(ch.title)}</span><small>${state.audioMap[ch.id] ? "MP3" : ch.minutes + "m"}</small>`;
         b.onclick = () => { closeDrawer(); go(ch.id, true); };
         ui.drawerList.append(b);
       });
