@@ -64,8 +64,16 @@
   ],
   "arabic": [
     {
+      "anchor": "[HR. Muslim no. 812]",
+      "ref": "HR. Muslim no. 812",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (muslim: 812) · matn",
+      "text": "فُضِّلْتُ عَلَى الْأَنْبِيَاءِ بِسِتٍّ أُعْطِيتُ جَوَامِعَ الْكَلِمِ وَنُصِرْتُ بِالرُّعْبِ وَأُحِلَّتْ لِيَ الْغَنَائِمُ وَجُعِلَتْ لِيَ الْأَرْضُ طَهُورًا وَمَسْجِدًا وَأُرْسِلْتُ إِلَى الْخَلْقِ كَافَّةً وَخُتِمَ بِيَ النَّبِيُّونَ"
+    },
+    {
       "anchor": "[QS. Ibrahim: 4]",
       "ref": "QS Ibrāhīm: 4",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {

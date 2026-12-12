@@ -157,6 +157,7 @@
     {
       "anchor": "[QS. Ash-Shaf: 4]",
       "ref": "QS Aṣ-Ṣaff: 4",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -172,6 +173,7 @@
     {
       "anchor": "[QS. Qaf: 1]",
       "ref": "QS Qāf: 1",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -185,8 +187,16 @@
       "text": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قٓ ۚ وَٱلْقُرْءَانِ ٱلْمَجِيدِ"
     },
     {
+      "anchor": "[HR. Muslim no. 1353]",
+      "ref": "HR. Muslim no. 1353",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (muslim: 1353) · matn",
+      "text": "قَدْ قَالَ إِنَّ اللَّهَ يَرْفَعُ بِهَذَا الْكِتَابِ أَقْوَامًا وَيَضَعُ بِهِ آخَرِينَو"
+    },
+    {
       "anchor": "[QS. Qaf: 2]",
       "ref": "QS Qāf: 2",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -202,6 +212,7 @@
     {
       "anchor": "[QS. Qaf: 3-4]",
       "ref": "QS Qāf: 3–4",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -222,6 +233,7 @@
     {
       "anchor": "[QS. Qaf: 19-20]",
       "ref": "QS Qāf: 19–20",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -242,6 +254,7 @@
     {
       "anchor": "[QS. Qaf: 21-22]",
       "ref": "QS Qāf: 21–22",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -262,6 +275,7 @@
     {
       "anchor": "[QS. Qaf: 27-28]",
       "ref": "QS Qāf: 27–28",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -282,6 +296,7 @@
     {
       "anchor": "[QS. Qaf: 30-35]",
       "ref": "QS Qāf: 30–35",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -322,6 +337,7 @@
     {
       "anchor": "[QS. Qaf: 6-10]",
       "ref": "QS Qāf: 6–10",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -357,6 +373,7 @@
     {
       "anchor": "[QS. An-Naml: 60-64]",
       "ref": "QS An-Naml: 60–64",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -392,6 +409,7 @@
     {
       "anchor": "[QS. An-Nahl: 15-16]",
       "ref": "QS An-Naḥl: 15–16",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -412,6 +430,7 @@
     {
       "anchor": "[QS. An-Nahl: 14]",
       "ref": "QS An-Naḥl: 14",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -427,6 +446,7 @@
     {
       "anchor": "[QS. Qaf: 11]",
       "ref": "QS Qāf: 11",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -442,6 +462,7 @@
     {
       "anchor": "[QS. Qaf: 12-14]",
       "ref": "QS Qāf: 12–14",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -467,6 +488,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -482,6 +504,7 @@
     {
       "anchor": "[QS. Qaf: 16]",
       "ref": "QS Qāf: 16",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -497,6 +520,7 @@
     {
       "anchor": "[QS. Qaf: 17- 18]",
       "ref": "QS Qāf: 17–18",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -517,6 +541,7 @@
     {
       "anchor": "[QS. Al-Kahf: 49]",
       "ref": "QS Al-Kahf: 49",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {

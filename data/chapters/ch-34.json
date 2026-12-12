@@ -89,6 +89,7 @@
     {
       "anchor": "[QS. Qashsash: 68]",
       "ref": "QS Al-Qaṣaṣ: 68",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -104,6 +105,7 @@
     {
       "anchor": "[QS. Al- Jumu’ah: 9]",
       "ref": "QS Al-Jumuʿah: 9",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -117,8 +119,16 @@
       "text": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ"
     },
     {
+      "anchor": "[HR. Muslim]",
+      "ref": "HR. Muslim",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (muslim: 1411) · matn",
+      "text": "خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ فِيهِ خُلِقَ آدَمُ وَفِيهِ أُدْخِلَ الْجَنَّةَ وَفِيهِ أُخْرِجَ مِنْهَا وَلَا تَقُومُ السَّاعَةُ إِلَّا فِي يَوْمِ الْجُمُعَةِ"
+    },
+    {
       "anchor": "[QS. Al- Jumu’ah: 9]",
       "ref": "QS Al-Jumuʿah: 9",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -130,6 +140,27 @@
         "assets/audio/ayat/062009.mp3"
       ],
       "text": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌۭ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ"
+    },
+    {
+      "anchor": "[HR. Ahmad]",
+      "ref": "HR. Ahmad",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (malik: 221) · matn",
+      "text": "بِيَدِهِ يُقَلِّلُهَا"
+    },
+    {
+      "anchor": "[HR. Ahmad]",
+      "ref": "HR. Ahmad",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (ahmad: 15574) · matn",
+      "text": "إِذَا كَانَ يَوْمُ الْجُمُعَةِ فَغَسَلَ أَحَدُكُمْ رَأْسَهُ وَاغْتَسَلَ ثُمَّ غَدَا أَوْ ابْتَكَرَ ثُمَّ دَنَا فَاسْتَمَعَ وَأَنْصَتَ كَانَ لَهُ بِكُلِّ خُطْوَةٍ خَطَاهَا كَصِيَامِ سَنَةٍ وَقِيَامِ سَنَةٍ"
+    },
+    {
+      "anchor": "[HR. Muslim]",
+      "ref": "HR. Muslim",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (muslim: 1930) · matn",
+      "text": "لَا تَخْتَصُّوا لَيْلَةَ الْجُمُعَةِ بِقِيَامٍ مِنْ بَيْنِ اللَّيَالِي وَلَا تَخُصُّوا يَوْمَ الْجُمُعَةِ بِصِيَامٍ مِنْ بَيْنِ الْأَيَّامِ إِلَّا أَنْ يَكُونَ فِي صَوْمٍ يَصُومُهُ أَحَدُكُمْ"
     }
   ]
 }

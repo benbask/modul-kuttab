@@ -381,7 +381,7 @@
 
   function ayahBlock(a) {
     const fig = document.createElement("figure");
-    fig.className = "ayah";
+    fig.className = "ayah" + (a.kind === "hadis" ? " hadis" : "");
     fig.dir = "rtl";
     fig.lang = "ar";
 

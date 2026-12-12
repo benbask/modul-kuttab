@@ -216,6 +216,7 @@ main{max-width:1080px;margin:0 auto;padding:0 20px}
   font-family:var(--sans);font-size:10px;color:var(--muted);
   border:1px solid var(--line);vertical-align:middle;
 }
+.prose .ayah.hadis .ayah-body{font-size:calc(var(--prose) * 1.1);line-height:2}
 .reader-foot{display:flex;justify-content:space-between;gap:10px;margin:44px 0 0;padding-top:22px;border-top:1px solid var(--line)}
 
 /* ============ player ============ */

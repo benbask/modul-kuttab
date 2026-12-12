@@ -90,6 +90,7 @@
     {
       "anchor": "[QS. Al-Furqan: 4-5]",
       "ref": "QS Al-Furqān: 4–5",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -110,6 +111,7 @@
     {
       "anchor": "[QS. Al- Furqan: 6]",
       "ref": "QS Al-Furqān: 6",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -125,6 +127,7 @@
     {
       "anchor": "[QS. An-Nahl: 24-25]",
       "ref": "QS An-Naḥl: 24–25",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -145,6 +148,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -158,8 +162,16 @@
       "text": "لَقَدْ كَانَ فِى قَصَصِهِمْ عِبْرَةٌۭ لِّأُو۟لِى ٱلْأَلْبَٰبِ ۗ مَا كَانَ حَدِيثًۭا يُفْتَرَىٰ وَلَٰكِن تَصْدِيقَ ٱلَّذِى بَيْنَ يَدَيْهِ وَتَفْصِيلَ كُلِّ شَىْءٍۢ وَهُدًۭى وَرَحْمَةًۭ لِّقَوْمٍۢ يُؤْمِنُونَ"
     },
     {
+      "anchor": "[HR. Ahmad dan Abu Dawud]",
+      "ref": "HR. Ahmad dan Abu Dawud",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (abu-daud: 4284) · matn",
+      "text": "قَدِمَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ مِنْ غَزْوَةِ تَبُوكَ أَوْ خَيْبَرَ وَفِي سَهْوَتِهَا سِتْرٌ فَهَبَّتْ رِيحٌ فَكَشَفَتْ نَاحِيَةَ السِّتْرِ عَنْ بَنَاتٍ لِعَائِشَةَ لُعَبٍ فَقَالَ مَا هَذَا يَا عَائِشَةُ قَالَتْ بَنَاتِي وَرَأَى بَيْنَهُنَّ فَرَسًا لَهُ جَنَاحَانِ مِنْ رِقَاعٍ فَقَالَ مَا هَذَا الَّذِي أَرَى وَسْطَهُنَّ قَالَتْ فَرَسٌ قَالَ وَمَا هَذَا الَّذِي عَلَيْهِ قَالَتْ جَنَاحَانِ قَالَ فَرَسٌ لَهُ جَنَاحَانِ قَالَتْ أَمَا سَمِعْتَ أَنَّ لِسُلَيْمَانَ خَيْلًا لَهَا أَجْنِحَةٌ قَالَتْ فَضَحِكَ حَتَّى رَأَيْتُ نَوَاجِذَهُ"
+    },
+    {
       "anchor": "[QS. Al-Anbiya’: 25]",
       "ref": "QS Al-Anbiyāʾ: 25",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -175,6 +187,7 @@
     {
       "anchor": "[QS. Hud: 120]",
       "ref": "QS Hūd: 120",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -190,6 +203,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -205,6 +219,7 @@
     {
       "anchor": "[QS. Ali ‘Imran: 93]",
       "ref": "QS Āli ʿImrān: 93",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -220,6 +235,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -235,6 +251,7 @@
     {
       "anchor": "[QS. Al-Qamar: 4-5]",
       "ref": "QS Al-Qamar: 4–5",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -255,6 +272,7 @@
     {
       "anchor": "[QS. Hud: 101]",
       "ref": "QS Hūd: 101",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -270,6 +288,7 @@
     {
       "anchor": "[QS. Al- Qamar: 34-35]",
       "ref": "QS Al-Qamar: 34–35",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -290,6 +309,7 @@
     {
       "anchor": "[QS. Al-Hajj: 42-44]",
       "ref": "QS Al-Ḥajj: 42–44",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -315,6 +335,7 @@
     {
       "anchor": "[QS. Al-Anbiya’: 88]",
       "ref": "QS Al-Anbiyāʾ: 88",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -330,6 +351,7 @@
     {
       "anchor": "[QS. Muhammad: 10]",
       "ref": "QS Muḥammad: 10",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -345,6 +367,7 @@
     {
       "anchor": "[QS. Ibrahim: 9]",
       "ref": "QS Ibrāhīm: 9",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -360,6 +383,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -375,6 +399,7 @@
     {
       "anchor": "[QS. Yusuf: 111]",
       "ref": "QS Yūsuf: 111",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -390,6 +415,7 @@
     {
       "anchor": "[QS. Ghafir: 28-29]",
       "ref": "QS Ghāfir: 28–29",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -410,6 +436,7 @@
     {
       "anchor": "[QS. Yusuf: 3]",
       "ref": "QS Yūsuf: 3",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {

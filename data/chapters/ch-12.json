@@ -30,6 +30,7 @@
     {
       "anchor": "[QS. Al-Isra’: 9]",
       "ref": "QS Al-Isrāʾ: 9",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -45,6 +46,7 @@
     {
       "anchor": "[QS. Al-Qamar: 46]",
       "ref": "QS Al-Qamar: 46",
+      "kind": "quran",
       "src": "Teks: alquran.cloud (Utsmani) · Audio: quran.com — Abdullah Hamad Abu Sharida",
       "ayahs": [
         {
@@ -56,6 +58,13 @@
         "assets/audio/ayat/054046.mp3"
       ],
       "text": "بَلِ ٱلسَّاعَةُ مَوْعِدُهُمْ وَٱلسَّاعَةُ أَدْهَىٰ وَأَمَرُّ"
+    },
+    {
+      "anchor": "[HR. Bukhari]",
+      "ref": "HR. Bukhari",
+      "kind": "hadis",
+      "src": "Teks: basis data hadis (bukhari: 4609) · matn",
+      "text": "وَإِنِّي لَجَارِيَةٌ أَلْعَبُ{ بَلْ السَّاعَةُ مَوْعِدُهُمْ وَالسَّاعَةُ أَدْهَى وَأَمَرُّ }وَمَا نَزَلَتْ سُورَةُ الْبَقَرَةِ وَالنِّسَاءِ إِلَّا وَأَنَا عِنْدَهُ قَالَ فَأَخْرَجَتْ لَهُ الْمُصْحَفَ فَأَمْلَتْ عَلَيْهِ آيَ السُّوَرِ"
     }
   ]
 }
