@@ -1,7 +1,7 @@
 {
  "ch-02": {
-  "t": 210,
-  "b": 1262109,
+  "t": 195,
+  "b": 1168077,
   "voice": "Sadaltager"
  },
  "ch-03": {
@@ -27,6 +27,81 @@
  "ch-07": {
   "t": 2867,
   "b": 17205357,
+  "voice": "Sadaltager"
+ },
+ "ch-08": {
+  "t": 1847,
+  "b": 11085357,
+  "voice": "Sadaltager"
+ },
+ "ch-09": {
+  "t": 1910,
+  "b": 11458461,
+  "voice": "Sadaltager"
+ },
+ "ch-10": {
+  "t": 654,
+  "b": 3926685,
+  "voice": "Sadaltager"
+ },
+ "ch-11": {
+  "t": 1009,
+  "b": 6057309,
+  "voice": "Sadaltager"
+ },
+ "ch-12": {
+  "t": 501,
+  "b": 3008973,
+  "voice": "Sadaltager"
+ },
+ "ch-13": {
+  "t": 816,
+  "b": 4898541,
+  "voice": "Sadaltager"
+ },
+ "ch-14": {
+  "t": 689,
+  "b": 4134909,
+  "voice": "Sadaltager"
+ },
+ "ch-15": {
+  "t": 1427,
+  "b": 8564925,
+  "voice": "Sadaltager"
+ },
+ "ch-16": {
+  "t": 514,
+  "b": 3087597,
+  "voice": "Sadaltager"
+ },
+ "ch-17": {
+  "t": 531,
+  "b": 3184509,
+  "voice": "Sadaltager"
+ },
+ "ch-18": {
+  "t": 668,
+  "b": 4006317,
+  "voice": "Sadaltager"
+ },
+ "ch-19": {
+  "t": 384,
+  "b": 2302365,
+  "voice": "Sadaltager"
+ },
+ "ch-20": {
+  "t": 287,
+  "b": 1723917,
+  "voice": "Sadaltager"
+ },
+ "ch-21": {
+  "t": 384,
+  "b": 2303805,
+  "voice": "Sadaltager"
+ },
+ "ch-22": {
+  "t": 354,
+  "b": 2122221,
   "voice": "Sadaltager"
  }
 }
