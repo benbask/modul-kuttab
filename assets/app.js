@@ -353,7 +353,9 @@
     data.paragraphs.forEach((para) => {
       const p = document.createElement("p");
       const blocks = [];
-      for (const s of splitSentences(para)) {
+      const ss = splitSentences(para);
+      const paraStart = state.items.length;
+      ss.forEach((s, j) => {
         const i = state.items.length;
         // satu kalimat bisa memuat beberapa rujukan berbeda — petakan semuanya.
         // blok ber-anchor sama tapi ref sama pula = ayat yang sama di tempat lain,
@@ -368,7 +370,7 @@
           used.add(k);
           blocks.push({ a, at: i });
         });
-        state.items.push({ text: s });
+        state.items.push({ text: s, paraStart });
         const span = document.createElement("span");
         span.className = "s";
         span.textContent = display(s) + " ";
@@ -376,15 +378,21 @@
         span.onclick = () => speak(i);
         state.spans.push(span);
         p.append(span);
-      }
+      });
       if (p.childNodes.length) {
         for (const { a, at } of blocks) {
           const fig = ayahBlock(a);
           ui.rText.append(fig);
-          // tilawah otomatis: diputar seusai kalimat yang memuat rujukan ayat
+          // tilawah otomatis: diputar SEBELUM arti ayatnya. Kalau rujukan berupa
+          // kalimat sendiri di ujung paragraf (mayoritas), majukan ke awal kutipan
+          // arti di paragraf itu supaya Arabic dulu, baru artinya.
           if (a.kind !== "hadis" && Array.isArray(a.audio) && a.audio.length && fig._lines) {
-            if (!state.ayahAt.has(at)) state.ayahAt.set(at, []);
-            state.ayahAt.get(at).push({ a, fig, lines: fig._lines, btn: fig._btn });
+            const target = pureRujukan(ss[at - paraStart])
+              ? paraStart + artiOffset(ss, at - paraStart)
+              : at;
+            if (target !== at) state.items[at].ayahTarget = target;
+            if (!state.ayahAt.has(target)) state.ayahAt.set(target, []);
+            state.ayahAt.get(target).push({ a, fig, lines: fig._lines, btn: fig._btn });
           }
         }
         ui.rText.append(p);
@@ -559,11 +567,24 @@
     return list;
   }
 
-  // kalimat yang isinya hanya rujukan "[QS. …]" — tidak dibacakan,
-  // klip tilawah menggantikannya lalu narasi lanjut ke artinya
-  function skipRujukan(i) {
+  // kalimat yang isinya hanya tanda ayat, mis. "[QS. Al-Furqan: 74]"
+  function pureRujukan(s) {
+    return (s || "").replace(/\[[^\]]*\]/g, " ").trim() === "";
+  }
+
+  // awal kutipan arti di dalam paragraf (0 = awal paragraf)
+  function artiOffset(ss, j) {
+    if (j <= 0) return 0;
+    if (/^[“"‘(]/.test(ss[0].trim())) return 0; // paragraf memang mulai dengan kutipan
+    for (let k = 0; k < j; k++) if (ss[k].includes("“")) return k;
+    return 0;
+  }
+
+  // klik pada tanda ayat → ikuti ke awal artinya supaya tilawah ikut diputar
+  function resolveRujukan(i) {
     const it = state.items[i];
-    return !!it && it.text.replace(/\[[^\]]*\]/g, " ").trim() === "";
+    if (!it || it.ayahTarget == null) return i;
+    return state.autoDone.has(it.ayahTarget) ? i : it.ayahTarget;
   }
 
   function startAutoAyah(list, onDone) {
@@ -689,18 +710,16 @@
       while (i > 0 && state.times[i] > t + 0.15) i--;
       if (i === state.idx) return;
 
-      // tilawah dulu, baru artinya: narasi dijeda SEBELUM kalimat rujukan dibaca
+      // tilawah dulu, baru artinya: narasi dijeda SEBELUM arti dibacakan
       if (i > state.idx && !autoJob) {
         const l = takeAyah(i);
         if (l) {
-          const skip = skipRujukan(i);
           const ch = state.id;
           a.pause();
           startAutoAyah(l, () => {
             if (state.id !== ch || state.mode !== "mp3") return;
-            const target = skip ? Math.min(i + 1, state.items.length - 1) : i;
-            select(target);
-            a.currentTime = state.times[target] || 0;
+            select(i);
+            a.currentTime = state.times[i] || 0;
             a.play().catch(() => {});
           });
           return;
@@ -788,19 +807,17 @@
     if (!synth) { toast("Perangkat ini tidak mendukung pembacaan suara."); return; }
 
     i = Math.max(0, Math.min(i, state.items.length - 1));
+    i = resolveRujukan(i);
     const token = ++session;
 
-    // tilawah dulu, baru artinya: kalimat rujukan tidak langsung dibacakan
+    // tilawah dulu, baru artinya
     const pre = takeAyah(i);
     if (pre) {
       synth.cancel();
       select(i);
       startAutoAyah(pre, () => {
         if (token !== session) return;
-        if (skipRujukan(i)) {
-          if (i + 1 < state.items.length) speak(i + 1);
-          else finishChapter();
-        } else speak(i);
+        speak(i);
       });
       return;
     }
@@ -846,6 +863,7 @@
     const a = ensureAudio();
     if (!a.src) return;
     i = Math.max(0, Math.min(i, state.items.length - 1));
+    i = resolveRujukan(i);
     select(i);
     a.playbackRate = state.rate;
 
@@ -855,7 +873,6 @@
       const ch = state.id;
       startAutoAyah(list, () => {
         if (state.id !== ch || state.mode !== "mp3") return;
-        if (skipRujukan(i) && i + 1 < state.items.length) { speakMp3(i + 1); return; }
         a.currentTime = state.times[i] || 0;
         a.play().catch(() => {});
       });
