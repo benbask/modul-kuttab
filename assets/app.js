@@ -493,6 +493,35 @@
   const autoAudio = document.createElement("audio");
   autoAudio.preload = "auto";
   let autoJob = null;
+
+  /* iPhone/Safari menolak play() yang dipicu event handler (bukan ketukan
+     langsung), sehingga tilawah otomatis tidak berbunyi di ponsel.
+     "Blessing": pada ketukan pertama kedua elemen ini diputar senyap sesaat
+     supaya setelahnya boleh diputar otomatis oleh aplikasi. */
+  const SILENCE = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYzLjE2LjEwMAAAAAAAAAAAAAAA//OExAAAAAAAAAAAAEluZm8AAAAPAAAACwAABOAAOzs7Ozs7Ozs7Tk5OTk5OTk5OYmJiYmJiYmJidnZ2dnZ2dnZ2iYmJiYmJiYmJnZ2dnZ2dnZ2dsbGxsbGxsbGxxMTExMTExMTE2NjY2NjY2NjY7Ozs7Ozs7Ozs////////////AAAAAExhdmM2My4yNAAAAAAAAAAAAAAAAALzwAAAAAAAAATg9CmXdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExFMAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKYAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAADBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+  let mediaBlessed = false;
+  function blessMedia() {
+    if (mediaBlessed) return;
+    mediaBlessed = true;
+    for (const el of [ayahAudio, autoAudio]) {
+      try {
+        const vol = el.volume;
+        el.volume = 0;
+        el.src = SILENCE;
+        const p = el.play();
+        const done = () => {
+          if (el.src === SILENCE || el.currentSrc === SILENCE) {
+            el.pause();
+            el.removeAttribute("src");
+          }
+          el.volume = vol;
+        };
+        if (p && p.then) p.then(done, done);
+      } catch {}
+    }
+  }
+  document.addEventListener("pointerdown", blessMedia, true);
+  document.addEventListener("keydown", blessMedia, true);
   let autoSession = 0;
 
   function stopAutoAyah() {
@@ -571,7 +600,16 @@
       if (job.cur !== q.b) focus(q.b);
       q.b.lines.forEach((p, k) => p.classList.toggle("on", k === q.k));
       autoAudio.src = q.src;
-      autoAudio.play().catch(() => { toast("Audio ayat gagal dimuat."); step(); });
+      autoAudio.play().catch((err) => {
+        if (err && err.name === "NotAllowedError") {
+          // autoplay ditolak perangkat — jangan bakar antrean; minta ketukan
+          cancelAutoAyah();
+          toast("Ketuk layar sekali lagi untuk mengizinkan tilawah.", 3000);
+          return;
+        }
+        toast("Audio ayat gagal dimuat.");
+        step();
+      });
     };
 
     state.playing = true;
