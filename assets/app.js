@@ -63,26 +63,65 @@
   }
 
   /* ---------------- kalimat ---------------- */
-  const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
-    ? new Intl.Segmenter("id", { granularity: "sentence" })
-    : null;
+  // Pemecah kalimat sadar konteks buku: rujukan [HR. …] utuh, singkatan tidak
+  // memutus kalimat, penanda daftar ("1.", "b.") menempel ke kalimat sesudahnya.
+  const ABBR = new Set(
+    "hr qs hal hlm w ms m h no dll dsb vol ed jil cet terj tt yth saw swt ra rh bin binti ibn abd abdullah dr prof drs hj ny ust ustadz phd".split(" ")
+  );
 
   function splitSentences(text) {
+    const s = String(text);
     const out = [];
-    if (segmenter) {
-      for (const s of segmenter.segment(text)) {
-        const t = s.segment.trim();
-        if (t) out.push(t);
-      }
-    } else {
-      const parts = text.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g) || [text];
-      parts.forEach((p) => p.trim() && out.push(p.trim()));
+    let start = 0;
+    let depth = 0;
+    let i = 0;
+    const push = (a, b) => {
+      const t = s.slice(a, b).trim();
+      if (t) out.push(t);
+    };
+    while (i < s.length) {
+      const c = s[i];
+      if (c === "[" || c === "(") depth++;
+      else if (c === "]" || c === ")") depth = Math.max(0, depth - 1);
+      if (!".!?…".includes(c)) { i++; continue; }
+
+      let j = i;
+      while (j < s.length && ".!?…".includes(s[j])) j++;
+      let k = j;
+      while (k < s.length && /["”’)\]']/.test(s[k])) k++;
+      const atEnd = k >= s.length;
+      const spaced = !atEnd && /\s/.test(s[k]);
+      const nextPos = atEnd ? k : k + (s.slice(k).match(/^\s+/)?.[0].length || 0);
+      const nextChar = atEnd ? "" : s[nextPos];
+
+      const punctuation = s.slice(i, j);
+      const hard = punctuation.includes("!") || punctuation.includes("?") || punctuation.includes("…");
+      const before = s.slice(start, i);
+      const rawLast = (before.match(/([^\s]+)$/) || [])[0] || "";
+      const last = rawLast.replace(/[[(“"'‘]/g, "").replace(/[^\p{L}\p{N}.\-]/gu, "");
+      const lowered = last.replace(/\./g, "").toLowerCase();
+      const isAbbr = ABBR.has(lowered) || /^\d{1,2}$/.test(lowered) || /^[a-zA-Z]$/.test(lowered);
+
+      const canSplit =
+        spaced &&
+        depth === 0 &&
+        (hard || !isAbbr) &&
+        (atEnd ||
+          /[\p{Lu}\p{N}“"‘'(\[]/u.test(nextChar) ||
+          /^(?:\d{1,2}|[a-zA-Z])\.\s+[\p{Lu}]/u.test(s.slice(nextPos)));
+
+      if (!canSplit) { i = k; continue; }
+      push(start, k);
+      start = k;
+      i = k;
     }
+    if (start < s.length) push(start, s.length);
+
     // pecah kalimat yang kepanjangan agar sorotan tetap rapat
     const capped = [];
-    for (const s of out) {
-      if (s.length <= 420) { capped.push(s); continue; }
-      let rest = s;
+    for (const s2 of out) {
+      if (s2.length <= 420) { capped.push(s2); continue; }
+      let rest = s2;
       while (rest.length > 420) {
         let cut = rest.lastIndexOf("; ", 420);
         if (cut < 200) cut = rest.lastIndexOf(", ", 420);
