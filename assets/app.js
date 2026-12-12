@@ -340,9 +340,20 @@
     state.items = [];
     state.spans = [];
 
+    // blok teks Arab (Qur'an/hadits) tidak ikut dihitung sebagai kalimat,
+    // jadi timing MP3 dan sorotan tetap pada teks Indonesia.
+    const ayahs = Array.isArray(data.arabic) ? data.arabic.filter((a) => a && a.anchor && a.text) : [];
+    const used = new Set();
+
     data.paragraphs.forEach((para) => {
       const p = document.createElement("p");
+      const blocks = [];
       for (const s of splitSentences(para)) {
+        const ai = ayahs.findIndex((a, k) => !used.has(k) && s.includes(a.anchor));
+        if (ai >= 0) {
+          used.add(ai);
+          blocks.push(ayahs[ai]);
+        }
         const i = state.items.length;
         state.items.push({ text: s });
         const span = document.createElement("span");
@@ -353,7 +364,10 @@
         state.spans.push(span);
         p.append(span);
       }
-      if (p.childNodes.length) ui.rText.append(p);
+      if (p.childNodes.length) {
+        for (const a of blocks) ui.rText.append(ayahBlock(a));
+        ui.rText.append(p);
+      }
     });
 
     if (!state.items.length) {
@@ -362,6 +376,25 @@
       note.textContent = "Bab ini berupa tabel/gambar pada buku asli, sehingga tidak bisa dibacakan.";
       ui.rText.append(note);
     }
+  }
+
+  function ayahBlock(a) {
+    const fig = document.createElement("figure");
+    fig.className = "ayah";
+    fig.dir = "rtl";
+    fig.lang = "ar";
+
+    const txt = document.createElement("p");
+    txt.className = "ayah-text";
+    txt.textContent = a.text;
+    fig.append(txt);
+
+    const cap = document.createElement("figcaption");
+    cap.dir = "ltr";
+    cap.textContent = a.ref || "";
+    if (a.src) cap.title = a.src;
+    fig.append(cap);
+    return fig;
   }
 
   /* estimasi waktu mulai tiap kalimat untuk mode MP3 (proporsi jumlah karakter) */

@@ -16,6 +16,7 @@
   --radius:16px;
   --serif:"Lora",Georgia,"Times New Roman",serif;
   --sans:"Inter",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  --arabic:"Amiri","Scheherazade New","Traditional Arabic",serif;
 }
 html[data-theme="light"]{
   --bg:#f6f3ec;
@@ -176,6 +177,21 @@ main{max-width:1080px;margin:0 auto;padding:0 20px}
 .prose .gloss{
   display:block;font-size:.82em;color:var(--muted);font-style:italic;
   margin:.1em 0 .9em;
+}
+.prose .ayah{
+  margin:0 0 1.2em;padding:20px 22px 12px;
+  border:1px solid var(--line);border-inline-start:3px solid var(--accent);
+  border-radius:12px;background:var(--panel-2);
+  direction:rtl;
+}
+.prose .ayah .ayah-text{
+  margin:0;font-family:var(--arabic);font-size:calc(var(--prose) * 1.32);
+  line-height:2.1;text-align:right;
+}
+.prose .ayah figcaption{
+  margin-top:10px;direction:ltr;text-align:left;
+  font-family:var(--sans);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);
 }
 .reader-foot{display:flex;justify-content:space-between;gap:10px;margin:44px 0 0;padding-top:22px;border-top:1px solid var(--line)}
 
