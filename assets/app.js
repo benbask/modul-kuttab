@@ -34,6 +34,8 @@
     items: [],
     spans: [],
     times: [],
+    ayahAt: new Map(),
+    autoDone: new Set(),
     idx: 0,
     rate: Number(localStorage.getItem("mk:rate")) || 1,
     voice: null,
@@ -345,17 +347,27 @@
     // jadi timing MP3 dan sorotan tetap pada teks Indonesia.
     const ayahs = Array.isArray(data.arabic) ? data.arabic.filter((a) => a && a.anchor && a.text) : [];
     const used = new Set();
+    state.ayahAt = new Map();
+    state.autoDone = new Set();
 
     data.paragraphs.forEach((para) => {
       const p = document.createElement("p");
       const blocks = [];
       for (const s of splitSentences(para)) {
-        const ai = ayahs.findIndex((a, k) => !used.has(k) && s.includes(a.anchor));
-        if (ai >= 0) {
-          used.add(ai);
-          blocks.push(ayahs[ai]);
-        }
         const i = state.items.length;
+        // satu kalimat bisa memuat beberapa rujukan berbeda — petakan semuanya.
+        // blok ber-anchor sama tapi ref sama pula = ayat yang sama di tempat lain,
+        // dipasangkan satu per kemunculan; ref berbeda (satu bracket dua surah)
+        // ikut bersama di kemunculan yang sama.
+        const claimed = new Set();
+        ayahs.forEach((a, k) => {
+          if (used.has(k) || !s.includes(a.anchor)) return;
+          const key = a.anchor + "\u0000" + a.ref;
+          if (claimed.has(key)) return;
+          claimed.add(key);
+          used.add(k);
+          blocks.push({ a, at: i });
+        });
         state.items.push({ text: s });
         const span = document.createElement("span");
         span.className = "s";
@@ -366,7 +378,15 @@
         p.append(span);
       }
       if (p.childNodes.length) {
-        for (const a of blocks) ui.rText.append(ayahBlock(a));
+        for (const { a, at } of blocks) {
+          const fig = ayahBlock(a);
+          ui.rText.append(fig);
+          // tilawah otomatis: diputar seusai kalimat yang memuat rujukan ayat
+          if (a.kind !== "hadis" && Array.isArray(a.audio) && a.audio.length && fig._lines) {
+            if (!state.ayahAt.has(at)) state.ayahAt.set(at, []);
+            state.ayahAt.get(at).push({ a, fig, lines: fig._lines, btn: fig._btn });
+          }
+        }
         ui.rText.append(p);
       }
     });
@@ -413,18 +433,18 @@
       body.append(p);
     }
 
-    if (Array.isArray(a.audio) && a.audio.length) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "ayah-play";
-      btn.textContent = "▶";
-      btn.title = "Putar tilawah";
-      btn.setAttribute("aria-label", "Putar tilawah ayat");
-      btn.onclick = () => playAyahs(a.audio, btn, lines);
-      head.append(btn);
-    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ayah-play";
+    btn.textContent = "▶";
+    btn.title = "Putar tilawah";
+    btn.setAttribute("aria-label", "Putar tilawah ayat");
+    btn.onclick = () => playAyahs(a.audio, btn, lines);
+    if (Array.isArray(a.audio) && a.audio.length) head.append(btn);
 
     fig.append(head, body);
+    fig._btn = Array.isArray(a.audio) && a.audio.length ? btn : null;
+    fig._lines = lines;
     return fig;
   }
 
@@ -446,6 +466,7 @@
 
   function playAyahs(files, btn, lines) {
     if (ayahJob && ayahJob.btn === btn) { stopAyah(); return; }
+    if (autoJob) { autoSession++; stopAutoAyah(); }
     stopAyah();
     if (state.playing) pause();
 
@@ -466,6 +487,100 @@
     step();
   }
 
+  /* ---------------- tilawah otomatis saat narasi melewati ayat ---------------- */
+  // Narasi (MP3/TTS) dijeda begitu kalimat yang memuat rujukan ayat selesai,
+  // lalu klip tilawah diputar berurutan, setelah itu narasi lanjut sendiri.
+  const autoAudio = document.createElement("audio");
+  autoAudio.preload = "auto";
+  let autoJob = null;
+  let autoSession = 0;
+
+  function stopAutoAyah() {
+    const job = autoJob;
+    if (!job) return;
+    autoJob = null;
+    autoAudio.onended = null;
+    autoAudio.pause();
+    autoAudio.removeAttribute("src");
+    if (job.cur) {
+      for (const p of job.cur.lines) p.classList.remove("on");
+      if (job.cur.btn) {
+        job.cur.btn.classList.remove("on");
+        job.cur.btn.textContent = "▶";
+      }
+    }
+  }
+
+  function cancelAutoAyah() {
+    if (!autoJob) return false;
+    autoSession++;
+    stopAutoAyah();
+    state.playing = false;
+    state.paused = true;
+    paintPlay(false);
+    savePos();
+    return true;
+  }
+
+  // sekali putar per kalimat; kalau pengguna mengulang dari awal, tidak diputar lagi
+  function takeAyah(i) {
+    const list = state.ayahAt.get(i);
+    if (!list || !list.length || state.autoDone.has(i)) return null;
+    state.autoDone.add(i);
+    return list;
+  }
+
+  function startAutoAyah(list, onDone) {
+    stopAyah();
+    stopAutoAyah();
+    const job = { queue: [], i: 0, cur: null, onDone };
+    for (const b of list) b.a.audio.forEach((src, k) => job.queue.push({ src, b, k }));
+    if (!job.queue.length) { if (onDone) onDone(); return; }
+    autoJob = job;
+
+    const focus = (b) => {
+      if (job.cur && job.cur !== b) {
+        for (const p of job.cur.lines) p.classList.remove("on");
+        if (job.cur.btn) {
+          job.cur.btn.classList.remove("on");
+          job.cur.btn.textContent = "▶";
+        }
+      }
+      job.cur = b;
+      if (b.btn) {
+        b.btn.classList.add("on");
+        b.btn.textContent = "❚❚";
+      }
+      const r = b.fig.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > window.innerHeight - 110) {
+        b.fig.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      ui.pStatus.textContent = "tilawah · " + (b.a.ref || "ayat");
+      toast("Tilawah " + (b.a.ref || "ayat") + " — narasi dijeda", 2200);
+    };
+
+    const step = () => {
+      if (autoJob !== job) return;
+      if (job.i >= job.queue.length) {
+        const done = job.onDone;
+        stopAutoAyah();
+        if (done) done();
+        return;
+      }
+      const q = job.queue[job.i++];
+      if (job.cur !== q.b) focus(q.b);
+      q.b.lines.forEach((p, k) => p.classList.toggle("on", k === q.k));
+      autoAudio.src = q.src;
+      autoAudio.play().catch(() => { toast("Audio ayat gagal dimuat."); step(); });
+    };
+
+    state.playing = true;
+    state.paused = false;
+    paintPlay(true);
+    autoAudio.onended = step;
+    step();
+  }
+
   /* estimasi waktu mulai tiap kalimat untuk mode MP3 (proporsi jumlah karakter) */
   function computeTimes() {
     const total = state.items.reduce((a, it) => a + it.text.length, 0) || 1;
@@ -483,6 +598,7 @@
     const a = new Audio();
     a.preload = "metadata";
     a.addEventListener("play", () => {
+      if (autoJob) return;
       if (state.id) {
         state.playing = true;
         state.paused = false;
@@ -490,6 +606,7 @@
       }
     });
     a.addEventListener("pause", () => {
+      if (autoJob) return;
       if (state.id && !a.ended) {
         state.playing = false;
         state.paused = true;
@@ -498,7 +615,21 @@
       }
     });
     a.addEventListener("ended", () => {
-      if (state.id) finishChapter();
+      if (!state.id || autoJob) return;
+      // ayat di kalimat-kalimat penutup tetap diputar sebelum bab ditutup
+      const lists = [];
+      for (let k = state.idx; k < state.items.length; k++) {
+        const l = takeAyah(k);
+        if (l) lists.push(...l);
+      }
+      if (lists.length) {
+        const ch = state.id;
+        startAutoAyah(lists, () => {
+          if (state.id === ch) finishChapter();
+        });
+        return;
+      }
+      finishChapter();
     });
     a.addEventListener("error", () => {
       if (!state.id || state.mode !== "mp3" || !a.src) return;
@@ -507,11 +638,34 @@
       paintPlay(false);
     });
     a.addEventListener("timeupdate", () => {
-      if (state.mode !== "mp3" || !state.times.length || a.seeking) return;
+      if (state.mode !== "mp3" || !state.times.length || a.seeking || autoJob) return;
       const t = a.currentTime;
       let i = state.times.length - 1;
       while (i > 0 && state.times[i] > t + 0.15) i--;
-      if (i !== state.idx) select(i);
+      if (i === state.idx) return;
+
+      // kalimat yang baru selesai memuat rujukan ayat → jeda, putar tilawah
+      if (i > state.idx && !autoJob) {
+        const from = state.idx;
+        const lists = [];
+        for (let k = from; k < i; k++) {
+          const l = takeAyah(k);
+          if (l) lists.push(...l);
+        }
+        if (lists.length) {
+          const ch = state.id;
+          const resume = Math.min(i, state.items.length - 1);
+          a.pause();
+          startAutoAyah(lists, () => {
+            if (state.id !== ch || state.mode !== "mp3") return;
+            select(resume);
+            a.currentTime = state.times[resume] || 0;
+            a.play().catch(() => {});
+          });
+          return;
+        }
+      }
+      select(i);
     });
     state.audio = a;
     return a;
@@ -596,8 +750,14 @@
       };
       u.onend = () => {
         if (token !== session) return;
-        if (i + 1 < state.items.length) speak(i + 1);
-        else finishChapter();
+        const next = () => {
+          if (token !== session) return;
+          if (i + 1 < state.items.length) speak(i + 1);
+          else finishChapter();
+        };
+        const list = takeAyah(i);
+        if (list) startAutoAyah(list, next);
+        else next();
       };
       u.onerror = (e) => {
         if (token !== session) return;
@@ -628,6 +788,8 @@
 
   function stop() {
     session++;
+    autoSession++;
+    stopAutoAyah();
     if (synth) synth.cancel();
     if (state.audio) state.audio.pause();
     state.playing = false;
@@ -638,6 +800,7 @@
 
   function pause() {
     session++;
+    cancelAutoAyah();
     if (synth) { synth.pause(); synth.cancel(); }
     if (state.audio) state.audio.pause();
     state.playing = false;
@@ -647,6 +810,7 @@
   }
 
   function toggle() {
+    if (autoJob) { cancelAutoAyah(); return; }
     if (state.mode === "mp3") {
       const a = ensureAudio();
       if (!a.src) { speak(state.idx); return; }
@@ -683,6 +847,7 @@
   function step(delta) {
     if (!state.items.length) return;
     const wasPlaying = state.playing;
+    if (autoJob) { autoSession++; stopAutoAyah(); }
     const target = Math.max(0, Math.min(state.idx + delta, state.items.length - 1));
     if (wasPlaying) {
       speak(target);
