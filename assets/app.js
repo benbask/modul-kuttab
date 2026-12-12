@@ -336,6 +336,7 @@
   }
 
   function buildText(data) {
+    stopAyah();
     ui.rText.innerHTML = "";
     state.items = [];
     state.spans = [];
@@ -384,17 +385,85 @@
     fig.dir = "rtl";
     fig.lang = "ar";
 
-    const txt = document.createElement("p");
-    txt.className = "ayah-text";
-    txt.textContent = a.text;
-    fig.append(txt);
+    const head = document.createElement("div");
+    head.className = "ayah-head";
 
     const cap = document.createElement("figcaption");
-    cap.dir = "ltr";
     cap.textContent = a.ref || "";
     if (a.src) cap.title = a.src;
-    fig.append(cap);
+    head.append(cap);
+
+    const body = document.createElement("div");
+    body.className = "ayah-body";
+
+    const lines = [];
+    const list = Array.isArray(a.ayahs) && a.ayahs.length ? a.ayahs : [{ k: "", t: a.text || "" }];
+    for (const ay of list) {
+      const p = document.createElement("p");
+      p.className = "ayah-line";
+      p.textContent = ay.t;
+      if (ay.k) {
+        const n = document.createElement("span");
+        n.className = "ayah-num";
+        n.dir = "ltr";
+        n.textContent = ay.k.split(":")[1];
+        p.append(n);
+      }
+      lines.push(p);
+      body.append(p);
+    }
+
+    if (Array.isArray(a.audio) && a.audio.length) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ayah-play";
+      btn.textContent = "▶";
+      btn.title = "Putar tilawah";
+      btn.setAttribute("aria-label", "Putar tilawah ayat");
+      btn.onclick = () => playAyahs(a.audio, btn, lines);
+      head.append(btn);
+    }
+
+    fig.append(head, body);
     return fig;
+  }
+
+  /* ---------------- tilawah per ayat (quran.com) ---------------- */
+  const ayahAudio = document.createElement("audio");
+  ayahAudio.preload = "none";
+  let ayahJob = null;
+
+  function stopAyah() {
+    if (!ayahJob) return;
+    ayahAudio.onended = null;
+    ayahAudio.pause();
+    ayahAudio.removeAttribute("src");
+    ayahJob.btn.classList.remove("on");
+    ayahJob.btn.textContent = "▶";
+    for (const p of ayahJob.lines) p.classList.remove("on");
+    ayahJob = null;
+  }
+
+  function playAyahs(files, btn, lines) {
+    if (ayahJob && ayahJob.btn === btn) { stopAyah(); return; }
+    stopAyah();
+    if (state.playing) pause();
+
+    const job = { files, i: 0, btn, lines };
+    ayahJob = job;
+    btn.classList.add("on");
+    btn.textContent = "❚❚";
+
+    const step = () => {
+      if (ayahJob !== job) return;
+      if (job.i >= job.files.length) { stopAyah(); return; }
+      for (const [k, p] of job.lines.entries()) p.classList.toggle("on", k === job.i);
+      ayahAudio.src = job.files[job.i++];
+      ayahAudio.play().catch(() => { stopAyah(); toast("Audio ayat gagal dimuat."); });
+    };
+
+    ayahAudio.onended = step;
+    step();
   }
 
   /* estimasi waktu mulai tiap kalimat untuk mode MP3 (proporsi jumlah karakter) */
