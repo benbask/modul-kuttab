@@ -559,6 +559,13 @@
     return list;
   }
 
+  // kalimat yang isinya hanya rujukan "[QS. …]" — tidak dibacakan,
+  // klip tilawah menggantikannya lalu narasi lanjut ke artinya
+  function skipRujukan(i) {
+    const it = state.items[i];
+    return !!it && it.text.replace(/\[[^\]]*\]/g, " ").trim() === "";
+  }
+
   function startAutoAyah(list, onDone) {
     stopAyah();
     stopAutoAyah();
@@ -682,22 +689,35 @@
       while (i > 0 && state.times[i] > t + 0.15) i--;
       if (i === state.idx) return;
 
-      // kalimat yang baru selesai memuat rujukan ayat → jeda, putar tilawah
+      // tilawah dulu, baru artinya: narasi dijeda SEBELUM kalimat rujukan dibaca
       if (i > state.idx && !autoJob) {
-        const from = state.idx;
+        const l = takeAyah(i);
+        if (l) {
+          const skip = skipRujukan(i);
+          const ch = state.id;
+          a.pause();
+          startAutoAyah(l, () => {
+            if (state.id !== ch || state.mode !== "mp3") return;
+            const target = skip ? Math.min(i + 1, state.items.length - 1) : i;
+            select(target);
+            a.currentTime = state.times[target] || 0;
+            a.play().catch(() => {});
+          });
+          return;
+        }
+        // rujukan pada kalimat yang terlewati saat lompatan waktu
         const lists = [];
-        for (let k = from; k < i; k++) {
-          const l = takeAyah(k);
-          if (l) lists.push(...l);
+        for (let k = state.idx; k < i; k++) {
+          const l2 = takeAyah(k);
+          if (l2) lists.push(...l2);
         }
         if (lists.length) {
           const ch = state.id;
-          const resume = Math.min(i, state.items.length - 1);
           a.pause();
           startAutoAyah(lists, () => {
             if (state.id !== ch || state.mode !== "mp3") return;
-            select(resume);
-            a.currentTime = state.times[resume] || 0;
+            select(i);
+            a.currentTime = state.times[i] || 0;
             a.play().catch(() => {});
           });
           return;
@@ -769,6 +789,22 @@
 
     i = Math.max(0, Math.min(i, state.items.length - 1));
     const token = ++session;
+
+    // tilawah dulu, baru artinya: kalimat rujukan tidak langsung dibacakan
+    const pre = takeAyah(i);
+    if (pre) {
+      synth.cancel();
+      select(i);
+      startAutoAyah(pre, () => {
+        if (token !== session) return;
+        if (skipRujukan(i)) {
+          if (i + 1 < state.items.length) speak(i + 1);
+          else finishChapter();
+        } else speak(i);
+      });
+      return;
+    }
+
     synth.cancel();
     select(i);
 
@@ -788,14 +824,8 @@
       };
       u.onend = () => {
         if (token !== session) return;
-        const next = () => {
-          if (token !== session) return;
-          if (i + 1 < state.items.length) speak(i + 1);
-          else finishChapter();
-        };
-        const list = takeAyah(i);
-        if (list) startAutoAyah(list, next);
-        else next();
+        if (i + 1 < state.items.length) speak(i + 1);
+        else finishChapter();
       };
       u.onerror = (e) => {
         if (token !== session) return;
@@ -818,6 +848,20 @@
     i = Math.max(0, Math.min(i, state.items.length - 1));
     select(i);
     a.playbackRate = state.rate;
+
+    // tilawah dulu, baru artinya
+    const list = takeAyah(i);
+    if (list) {
+      const ch = state.id;
+      startAutoAyah(list, () => {
+        if (state.id !== ch || state.mode !== "mp3") return;
+        if (skipRujukan(i) && i + 1 < state.items.length) { speakMp3(i + 1); return; }
+        a.currentTime = state.times[i] || 0;
+        a.play().catch(() => {});
+      });
+      return;
+    }
+
     a.currentTime = state.times[i] || 0;
     a.play().catch(() => {
       toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
@@ -852,7 +896,11 @@
     if (state.mode === "mp3") {
       const a = ensureAudio();
       if (!a.src) { speak(state.idx); return; }
-      if (a.paused) a.play().catch(() => {});
+      if (a.paused) {
+        // berhenti tepat di kalimat rujukan yang belum diputar → tilawah dulu
+        if (state.ayahAt.has(state.idx) && !state.autoDone.has(state.idx)) { speak(state.idx); return; }
+        a.play().catch(() => {});
+      }
       else a.pause();
       return;
     }
