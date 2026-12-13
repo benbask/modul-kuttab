@@ -19,6 +19,7 @@
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
     cPlay: $("#cPlay"), cPrev: $("#cPrev"), cNext: $("#cNext"),
+    pProg: $("#pProg"),
     cRate: $("#cRate"),
     drawer: $("#drawer"), drawerList: $("#drawerList"),
     toast: $("#toast"),
@@ -651,6 +652,49 @@
     });
   }
 
+  let scrub = false;
+
+  // geser rel waktu: lompat ke posisi audio, tanpa memutar ulang tilawah terlewati
+  function seekTo(clientX) {
+    const a = state.audio;
+    const dur = state.audioSec || a?.duration || 0;
+    if (!a || !dur) return;
+    const r = ui.pProg.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    const t = ratio * dur;
+    a.currentTime = t;
+    let i = 0;
+    for (let k = 0; k < state.times.length; k++) if (state.times[k] <= t + 0.05) i = k;
+    if (i !== state.idx) {
+      for (let k = state.idx; k < i; k++) if (state.ayahAt.has(k)) state.autoDone.add(k);
+      select(i, false);
+    }
+    setBar(ratio * 100);
+  }
+
+  function bindSeek() {
+    if (!ui.pProg) return;
+    ui.pProg.addEventListener("pointerdown", (e) => {
+      if (state.mode !== "mp3") return;
+      e.preventDefault();
+      scrub = true;
+      try { ui.pProg.setPointerCapture?.(e.pointerId); } catch {}
+      seekTo(e.clientX);
+    });
+    ui.pProg.addEventListener("pointermove", (e) => { if (scrub) seekTo(e.clientX); });
+    const end = () => { scrub = false; };
+    ui.pProg.addEventListener("pointerup", end);
+    ui.pProg.addEventListener("pointercancel", end);
+    ui.pProg.addEventListener("keydown", (e) => {
+      if (state.mode !== "mp3" || !state.audio) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const step = e.key === "ArrowRight" ? 10 : -10;
+      const dur = state.audioSec || state.audio.duration || 0;
+      state.audio.currentTime = Math.min(dur, Math.max(0, state.audio.currentTime + step));
+    });
+  }
+
   function ensureAudio() {
     if (state.audio) return state.audio;
     const a = new Audio();
@@ -697,6 +741,9 @@
     });
     a.addEventListener("timeupdate", () => {
       if (state.mode !== "mp3" || !state.times.length || a.seeking || autoJob) return;
+      const dur = state.audioSec || a.duration || 0;
+      if (dur > 0) setBar((a.currentTime / dur) * 100);
+      if (scrub) return;
       const t = a.currentTime;
       let i = state.times.length - 1;
       while (i > 0 && state.times[i] > t + 0.15) i--;
@@ -764,13 +811,22 @@
   }
 
   function updateBar() {
-    const p = state.items.length ? ((state.idx + 1) / state.items.length) * 100 : 0;
-    ui.pBar.style.width = p.toFixed(1) + "%";
+    const dur = state.audioSec || 0;
+    const p = state.mode === "mp3" && dur > 0 && state.audio
+      ? (state.audio.currentTime / dur) * 100
+      : state.items.length ? ((state.idx + 1) / state.items.length) * 100 : 0;
+    setBar(p);
     ui.pStatus.textContent = !state.items.length
       ? "tanpa teks"
       : state.mode === "mp3"
         ? `MP3 · kalimat ${state.idx + 1} / ${state.items.length}`
         : `belum bersuara · kalimat ${state.idx + 1} / ${state.items.length}`;
+  }
+
+  function setBar(p) {
+    const v = Math.min(100, Math.max(0, p));
+    ui.pBar.style.width = v.toFixed(2) + "%";
+    ui.pProg?.setAttribute("aria-valuenow", String(Math.round(v)));
   }
 
   function savePos() {
@@ -859,7 +915,6 @@
 
   function paintPlay(on) {
     ui.player.classList.toggle("playing", on);
-    ui.cPlay.textContent = on ? "❚❚" : "▶";
     ui.cPlay.setAttribute("aria-label", on ? "Jeda" : "Putar");
   }
 
@@ -942,6 +997,7 @@
   function closeDrawer() { ui.drawer.hidden = true; }
 
   /* ---------------- event ---------------- */
+  bindSeek();
   ui.cPlay.onclick = toggle;
   ui.cPrev.onclick = () => step(-1);
   ui.cNext.onclick = () => step(1);
