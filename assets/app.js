@@ -1,12 +1,11 @@
 /* ============================================================
    Modul Kuttab & Madrasah — audiobook interaktif
-   Suara: Web Speech API (TTS perangkat). Teks disorot per kalimat.
+   Suara: rekaman MP3 narator (Gemini). Teks disorot per kalimat.
    ============================================================ */
 (() => {
   "use strict";
 
   const $ = (s) => document.querySelector(s);
-  const synth = window.speechSynthesis;
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -20,7 +19,7 @@
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
     cPlay: $("#cPlay"), cPrev: $("#cPrev"), cNext: $("#cNext"),
-    cRate: $("#cRate"), cVoice: $("#cVoice"),
+    cRate: $("#cRate"),
     drawer: $("#drawer"), drawerList: $("#drawerList"),
     toast: $("#toast"),
   };
@@ -38,13 +37,12 @@
     autoDone: new Set(),
     idx: 0,
     rate: Number(localStorage.getItem("mk:rate")) || 1,
-    voice: null,
     playing: false,
     paused: false,
     loadingId: null,
     suppressHash: false,
     pendingPlay: false,
-    mode: "tts",
+    mode: "none",
     audio: null,
     audioSec: 0,
   };
@@ -144,13 +142,6 @@
       .replace(/\s{2,}/g, " ")
       .trim();
 
-  const spoken = (t) =>
-    t.replace(/ﷺ/g, "")
-      .replace(/[`]/g, "")
-      .replace(/\u00ad/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
   /* ---------------- data ---------------- */
   async function boot() {
     try {
@@ -210,7 +201,7 @@
           <span class="card-num">${String(n).padStart(2, "0")}</span>
           <span class="card-body">
             <span class="card-title">${display(ch.title)}</span>
-            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span><span>${state.audioMap[ch.id] ? "MP3" : "TTS"}</span></span>
+            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span><span>${state.audioMap[ch.id] ? "MP3" : "belum"}</span></span>
           </span>`;
         card.onclick = () => go(ch.id, true);
         cards.append(card);
@@ -232,7 +223,7 @@
         const b = document.createElement("button");
         b.className = "dl-item";
         b.dataset.id = ch.id;
-        b.innerHTML = `<span>${display(ch.title)}</span><small>${state.audioMap[ch.id] ? "MP3" : ch.minutes + "m"}</small>`;
+        b.innerHTML = `<span>${display(ch.title)}</span><small>${state.audioMap[ch.id] ? "MP3" : "belum"}</small>`;
         b.onclick = () => { closeDrawer(); go(ch.id, true); };
         ui.drawerList.append(b);
       });
@@ -299,7 +290,7 @@
 
     buildText(data);
     const info = state.audioMap[id];
-    state.mode = info ? "mp3" : "tts";
+    state.mode = info ? "mp3" : "none";
     state.audioSec = info ? info.t : 0;
     computeTimes();
     if (state.mode === "mp3") {
@@ -324,9 +315,6 @@
       a.playbackRate = state.rate;
       const t = Number(saved?.t);
       a.currentTime = t > 0 && t < state.audioSec - 2 ? t : (state.times[state.idx] || 0);
-      setVoiceUiMp3(true);
-    } else {
-      setVoiceUiMp3(false);
     }
     updateBar();
 
@@ -375,7 +363,10 @@
         span.className = "s";
         span.textContent = display(s) + " ";
         span.dataset.i = String(i);
-        span.onclick = () => speak(i);
+        span.onclick = () => {
+          if (state.mode === "mp3") speak(i);
+          else { select(i, false); belumBersuara(); }
+        };
         state.spans.push(span);
         p.append(span);
       });
@@ -748,22 +739,7 @@
     return a;
   }
 
-  function setVoiceUiMp3(on) {
-    ui.cVoice.disabled = on;
-    if (on) {
-      ui.cVoice.innerHTML = "";
-      const o = document.createElement("option");
-      o.textContent = "Sadaltager — MP3 (Gemini)";
-      ui.cVoice.append(o);
-    } else {
-      loadVoices();
-    }
-  }
-
   /* ---------------- pemutar ---------------- */
-  let utter = null;
-  let session = 0;
-
   function clearPaint() {
     state.spans.forEach((s) => s.classList.remove("on"));
   }
@@ -791,7 +767,9 @@
     ui.pBar.style.width = p.toFixed(1) + "%";
     ui.pStatus.textContent = !state.items.length
       ? "tanpa teks"
-      : (state.mode === "mp3" ? "MP3 · " : "") + `kalimat ${state.idx + 1} / ${state.items.length}`;
+      : state.mode === "mp3"
+        ? `MP3 · kalimat ${state.idx + 1} / ${state.items.length}`
+        : `belum bersuara · kalimat ${state.idx + 1} / ${state.items.length}`;
   }
 
   function savePos() {
@@ -802,61 +780,19 @@
   }
 
   function speak(i) {
-    if (!state.items.length) { toast("Bab ini tidak punya teks untuk dibacakan."); return; }
-    if (state.mode === "mp3") { speakMp3(i); return; }
-    if (!synth) { toast("Perangkat ini tidak mendukung pembacaan suara."); return; }
+    if (!state.items.length) return;
+    if (state.mode !== "mp3") { belumBersuara(); return; }
+    speakMp3(i);
+  }
 
-    i = Math.max(0, Math.min(i, state.items.length - 1));
-    i = resolveRujukan(i);
-    const token = ++session;
-
-    // tilawah dulu, baru artinya
-    const pre = takeAyah(i);
-    if (pre) {
-      synth.cancel();
-      select(i);
-      startAutoAyah(pre, () => {
-        if (token !== session) return;
-        speak(i);
-      });
-      return;
+  // bab tanpa rekaman Sadaltager: teks tetap bisa dibaca, tanpa suara
+  let belumWarned = "";
+  function belumBersuara() {
+    select(state.idx);
+    if (belumWarned !== state.id) {
+      belumWarned = state.id;
+      toast("Bab ini belum bersuara — rekamannya sedang disiapkan.", 3000);
     }
-
-    synth.cancel();
-    select(i);
-
-    setTimeout(() => {
-      if (token !== session) return;
-      const u = new SpeechSynthesisUtterance(spoken(state.items[i].text));
-      u.lang = "id-ID";
-      u.rate = state.rate;
-      u.pitch = 1;
-      if (state.voice) u.voice = state.voice;
-
-      u.onstart = () => {
-        if (token !== session) return;
-        state.playing = true;
-        state.paused = false;
-        paintPlay(true);
-      };
-      u.onend = () => {
-        if (token !== session) return;
-        if (i + 1 < state.items.length) speak(i + 1);
-        else finishChapter();
-      };
-      u.onerror = (e) => {
-        if (token !== session) return;
-        if (e.error === "interrupted" || e.error === "canceled") return;
-        state.playing = false;
-        paintPlay(false);
-        if (e.error === "not-allowed") toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
-      };
-
-      utter = u;
-      synth.speak(u);
-      state.playing = true;
-      paintPlay(true);
-    }, 40);
   }
 
   function speakMp3(i) {
@@ -886,10 +822,8 @@
   }
 
   function stop() {
-    session++;
     autoSession++;
     stopAutoAyah();
-    if (synth) synth.cancel();
     if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = false;
@@ -898,9 +832,7 @@
   }
 
   function pause() {
-    session++;
     cancelAutoAyah();
-    if (synth) { synth.pause(); synth.cancel(); }
     if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = true;
@@ -921,9 +853,7 @@
       else a.pause();
       return;
     }
-    if (state.playing) { pause(); return; }
-    if (state.paused) { speak(state.idx); return; }
-    speak(state.idx);
+    belumBersuara();
   }
 
   function paintPlay(on) {
@@ -939,6 +869,11 @@
     const n = state.chapters.findIndex((c) => c.id === state.id);
     const next = state.chapters[n + 1];
     if (next) {
+      if (!state.audioMap[next.id]) {
+        toast("Bab berikutnya belum bersuara — rekamannya sedang disiapkan.", 3500);
+        ui.pStatus.textContent = "selesai";
+        return;
+      }
       toast("Lanjut: " + display(next.title));
       setTimeout(() => go(next.id, true), 700);
     } else {
@@ -965,44 +900,6 @@
     const target = state.chapters[n + delta];
     if (!target) return;
     go(target.id, true);
-  }
-
-  /* ---------------- suara: daftar voice ---------------- */
-  function voiceScore(v) {
-    let s = 0;
-    if (/^id(-|_)?/i.test(v.lang)) s += 6;
-    if (/indonesi/i.test(v.name)) s += 5;
-    if (/^ms(-|_)/i.test(v.lang)) s += 1;
-    if (v.localService) s += 1;
-    if (/google|natural|neural|online/i.test(v.name)) s += 2;
-    return s;
-  }
-
-  function loadVoices() {
-    if (!synth) return;
-    const all = synth.getVoices();
-    if (!all.length) return;
-
-    const sorted = all.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
-    const saved = localStorage.getItem("mk:voice");
-    const id = sorted.find((v) => v.voiceURI === saved);
-    const chosen = id || sorted.find((v) => voiceScore(v) >= 6) || sorted[0];
-    state.voice = chosen || null;
-
-    ui.cVoice.innerHTML = "";
-    sorted.slice(0, 24).forEach((v) => {
-      const o = document.createElement("option");
-      o.value = v.voiceURI;
-      o.textContent = `${v.name} — ${v.lang}`;
-      if (chosen && v.voiceURI === chosen.voiceURI) o.selected = true;
-      ui.cVoice.append(o);
-    });
-
-    const hasIndonesian = all.some((v) => /^id/i.test(v.lang));
-    if (!hasIndonesian && !localStorage.getItem("mk:warned")) {
-      localStorage.setItem("mk:warned", "1");
-      toast("Suara bahasa Indonesia belum terpasang di perangkat ini. Pilih suara lain di panel bawah.", 6000);
-    }
   }
 
   /* ---------------- tema, ukuran huruf ---------------- */
@@ -1033,7 +930,10 @@
   ui.cNext.onclick = () => step(1);
   ui.rPrev.onclick = () => chapterStep(-1);
   ui.rNext.onclick = () => chapterStep(1);
-  $("#startBtn").onclick = () => go(state.chapters[0].id, true);
+  $("#startBtn").onclick = () => {
+    const first = state.chapters.find((c) => state.audioMap[c.id]) || state.chapters[0];
+    go(first.id, true);
+  };
   $("#menuBtn").onclick = openDrawer;
   $("#drawerClose").onclick = closeDrawer;
   ui.drawer.onclick = (e) => { if (e.target === ui.drawer) closeDrawer(); };
@@ -1047,19 +947,7 @@
   ui.cRate.onchange = () => {
     state.rate = Number(ui.cRate.value);
     localStorage.setItem("mk:rate", String(state.rate));
-    if (state.mode === "mp3" && state.audio) { state.audio.playbackRate = state.rate; return; }
-    if (state.playing) speak(state.idx);
-  };
-
-  ui.cVoice.onchange = () => {
-    if (state.mode === "mp3") return;
-    const uri = ui.cVoice.value;
-    const v = (synth?.getVoices() || []).find((x) => x.voiceURI === uri);
-    if (!v) return;
-    state.voice = v;
-    localStorage.setItem("mk:voice", uri);
-    toast(`Suara: ${v.name}`);
-    if (state.playing) speak(state.idx);
+    if (state.audio) state.audio.playbackRate = state.rate;
   };
 
   window.addEventListener("hashchange", () => {
@@ -1075,13 +963,7 @@
     else if (e.key === "Escape") closeDrawer();
   });
 
-  window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); if (state.audio) state.audio.pause(); });
-
-  if (synth) {
-    loadVoices();
-    synth.addEventListener?.("voiceschanged", loadVoices);
-    synth.onvoiceschanged = loadVoices;
-  }
+  window.addEventListener("beforeunload", () => { if (state.audio) state.audio.pause(); });
 
   // terapkan preferensi
   applyTheme(localStorage.getItem("mk:theme") || "dark");
