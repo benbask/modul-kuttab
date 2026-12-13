@@ -286,6 +286,7 @@
     ui.pStatus.textContent = "siap";
     document.title = display(ch.title) + " — Modul Kuttab";
     drawerActive(id);
+    updateChapterNav();
     window.scrollTo({ top: 0, behavior: "auto" });
 
     buildText(data);
@@ -900,6 +901,22 @@
     const target = state.chapters[n + delta];
     if (!target) return;
     go(target.id, true);
+  }
+
+  /* tombol navigasi bab: nama bab tujuan + status aktif */
+  function updateChapterNav() {
+    const n = state.chapters.findIndex((c) => c.id === state.id);
+    paintNav(ui.rPrev, n > 0 ? state.chapters[n - 1] : null, "Awal buku");
+    paintNav(ui.rNext, state.chapters[n + 1] || null, "Akhir buku");
+  }
+
+  function paintNav(btn, ch, empty) {
+    if (!btn) return;
+    const label = btn.querySelector(".nav-txt b");
+    btn.disabled = !ch;
+    if (label) label.textContent = ch ? display(ch.title) : empty;
+    if (ch) btn.setAttribute("aria-label", btn.id === "rPrev" ? "Bab sebelumnya: " + display(ch.title) : "Bab berikutnya: " + display(ch.title));
+    else btn.removeAttribute("aria-label");
   }
 
   /* ---------------- tema, ukuran huruf ---------------- */
