@@ -103,5 +103,90 @@
   "t": 354,
   "b": 2122221,
   "voice": "Sadaltager"
+ },
+ "ch-23": {
+  "t": 432,
+  "b": 2592381,
+  "voice": "Sadaltager"
+ },
+ "ch-25": {
+  "t": 175,
+  "b": 1050141,
+  "voice": "Sadaltager"
+ },
+ "ch-26": {
+  "t": 151,
+  "b": 905565,
+  "voice": "Sadaltager"
+ },
+ "ch-27": {
+  "t": 614,
+  "b": 3682317,
+  "voice": "Sadaltager"
+ },
+ "ch-28": {
+  "t": 501,
+  "b": 3005661,
+  "voice": "Sadaltager"
+ },
+ "ch-29": {
+  "t": 835,
+  "b": 5007837,
+  "voice": "Sadaltager"
+ },
+ "ch-30": {
+  "t": 896,
+  "b": 5376477,
+  "voice": "Sadaltager"
+ },
+ "ch-32": {
+  "t": 944,
+  "b": 5667213,
+  "voice": "Sadaltager"
+ },
+ "ch-33": {
+  "t": 357,
+  "b": 2139933,
+  "voice": "Sadaltager"
+ },
+ "ch-34": {
+  "t": 834,
+  "b": 5004093,
+  "voice": "Sadaltager"
+ },
+ "ch-35": {
+  "t": 615,
+  "b": 3693261,
+  "voice": "Sadaltager"
+ },
+ "ch-36": {
+  "t": 215,
+  "b": 1293357,
+  "voice": "Sadaltager"
+ },
+ "ch-37": {
+  "t": 565,
+  "b": 3387981,
+  "voice": "Sadaltager"
+ },
+ "ch-38": {
+  "t": 585,
+  "b": 3509517,
+  "voice": "Sadaltager"
+ },
+ "ch-39": {
+  "t": 238,
+  "b": 1429149,
+  "voice": "Sadaltager"
+ },
+ "ch-40": {
+  "t": 704,
+  "b": 4225485,
+  "voice": "Sadaltager"
+ },
+ "ch-41": {
+  "t": 516,
+  "b": 3094221,
+  "voice": "Sadaltager"
  }
 }
