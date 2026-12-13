@@ -319,7 +319,7 @@
     select(Math.min(saved?.idx ?? 0, Math.max(0, state.items.length - 1)), false);
     if (state.mode === "mp3") {
       const a = ensureAudio();
-      const src = `assets/audio/chapters/${id}.mp3`;
+      const src = `assets/audio/chapters/${id}.mp3?b=${info.b || 0}`;
       if (!a.src.endsWith(src)) a.src = src;
       a.playbackRate = state.rate;
       const t = Number(saved?.t);
