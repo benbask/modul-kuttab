@@ -333,9 +333,6 @@ html[data-theme="light"] .player-shell{
   width:32px;height:32px;border:0;background:transparent;color:var(--muted);
 }
 .pctl-ch svg{width:19px;height:19px;stroke-width:1.6}
-.pctl-num{width:38px;height:38px;font-variant-numeric:tabular-nums}
-.pctl-num span{font-size:11.5px;font-weight:650;letter-spacing:-.02em;color:var(--text-2)}
-.pctl-num:hover span{color:var(--text)}
 .pctl-ch:hover{background:color-mix(in srgb,#fff 10%,transparent);color:var(--text)}
 .pctl[disabled]{opacity:.28;pointer-events:none}
 html[data-theme="light"] .pctl{border-color:color-mix(in srgb,#fff 70%,var(--line));background:rgba(255,255,255,.7)}

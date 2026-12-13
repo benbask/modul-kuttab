@@ -656,27 +656,6 @@
 
   let scrub = false;
 
-  // lompat beberapa detik (ala aplikasi podcast)
-  function skip(sec) {
-    if (!state.items.length) return;
-    if (state.mode !== "mp3") { belumBersuara(); return; }
-    const a = ensureAudio();
-    const dur = state.audioSec || a.duration || 0;
-    if (!dur) return;
-    const t = Math.min(Math.max(0, a.currentTime + sec), Math.max(0, dur - 0.15));
-    a.currentTime = t;
-    let i = 0;
-    for (let k = 0; k < state.times.length; k++) if (state.times[k] <= t + 0.05) i = k;
-    if (i !== state.idx) {
-      // lompatan maju: tilawah yang terlewati tidak diputar ulang
-      if (i > state.idx) for (let k = state.idx; k < i; k++) if (state.ayahAt.has(k)) state.autoDone.add(k);
-      select(i, false);
-    }
-    setBar((t / dur) * 100);
-    paintRem();
-    if (a.paused) toast(sec > 0 ? `Maju ${sec} detik` : `Mundur ${-sec} detik`, 1400);
-  }
-
   // geser rel waktu: lompat ke posisi audio, tanpa memutar ulang tilawah terlewati
   function seekTo(clientX) {
     const a = state.audio;
@@ -1053,8 +1032,8 @@
   /* ---------------- event ---------------- */
   bindSeek();
   ui.cPlay.onclick = toggle;
-  ui.cPrev.onclick = () => skip(-15);
-  ui.cNext.onclick = () => skip(30);
+  ui.cPrev.onclick = () => step(-1);
+  ui.cNext.onclick = () => step(1);
   ui.cChPrev.onclick = () => chapterStep(-1);
   ui.cChNext.onclick = () => chapterStep(1);
   ui.rPrev.onclick = () => chapterStep(-1);
