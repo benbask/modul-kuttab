@@ -285,7 +285,7 @@ html[data-theme="light"] .reader-foot::before{opacity:.42}
 }
 .player-shell{
   pointer-events:auto;position:relative;overflow:hidden;
-  max-width:880px;margin:0 auto;
+  max-width:760px;margin:0 auto;
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
   gap:14px;padding:10px 14px 16px;border-radius:26px;
   border:1px solid color-mix(in srgb,#fff 15%,transparent);
