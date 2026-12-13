@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261213-7">
+<link rel="stylesheet" href="assets/style.css?v=20261213-8">
 </head>
 <body>
 <div class="app">
@@ -80,23 +80,19 @@
         <div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="player-meta">
           <b id="pTitle">—</b>
-          <span id="pStatus">siap</span>
+          <span class="p-status"><span id="pStatus">siap</span><span id="pRem" class="p-rem" hidden></span></span>
         </div>
       </div>
       <div class="player-controls">
         <button id="cChPrev" class="pctl pctl-ch" aria-label="Bab sebelumnya">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5 10 12l7.5 5.5"/></svg>
         </button>
-        <button id="cPrev" class="pctl" aria-label="Kalimat sebelumnya">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 7 6 12l5.5 5M18 7l-5.5 5L18 17"/></svg>
-        </button>
+        <button id="cPrev" class="pctl pctl-num" aria-label="Mundur 15 detik" title="Mundur 15 detik"><span>15</span></button>
         <button id="cPlay" class="play-btn" aria-label="Putar">
           <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
           <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.2" y="6" width="2.8" height="12" rx="1.4" fill="currentColor"/><rect x="13" y="6" width="2.8" height="12" rx="1.4" fill="currentColor"/></svg>
         </button>
-        <button id="cNext" class="pctl" aria-label="Kalimat berikutnya">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 7 18 12l-5.5 5M6 7l5.5 5L6 17"/></svg>
-        </button>
+        <button id="cNext" class="pctl pctl-num" aria-label="Maju 30 detik" title="Maju 30 detik"><span>30</span></button>
         <button id="cChNext" class="pctl pctl-ch" aria-label="Bab berikutnya">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5v11M6.5 6.5 14 12l-7.5 5.5"/></svg>
         </button>
@@ -131,6 +127,6 @@
 
   <div id="toast" class="toast"></div>
 </div>
-<script src="assets/app.js?v=20261213-5"></script>
+<script src="assets/app.js?v=20261213-6"></script>
 </body>
 </html>

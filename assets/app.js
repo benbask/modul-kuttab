@@ -18,6 +18,7 @@
     rPart: $("#rPart"), rTitle: $("#rTitle"), rMeta: $("#rMeta"), rText: $("#rText"),
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
+    pRem: $("#pRem"),
     cPlay: $("#cPlay"), cPrev: $("#cPrev"), cNext: $("#cNext"),
     cChPrev: $("#cChPrev"), cChNext: $("#cChNext"),
     pProg: $("#pProg"),
@@ -655,6 +656,27 @@
 
   let scrub = false;
 
+  // lompat beberapa detik (ala aplikasi podcast)
+  function skip(sec) {
+    if (!state.items.length) return;
+    if (state.mode !== "mp3") { belumBersuara(); return; }
+    const a = ensureAudio();
+    const dur = state.audioSec || a.duration || 0;
+    if (!dur) return;
+    const t = Math.min(Math.max(0, a.currentTime + sec), Math.max(0, dur - 0.15));
+    a.currentTime = t;
+    let i = 0;
+    for (let k = 0; k < state.times.length; k++) if (state.times[k] <= t + 0.05) i = k;
+    if (i !== state.idx) {
+      // lompatan maju: tilawah yang terlewati tidak diputar ulang
+      if (i > state.idx) for (let k = state.idx; k < i; k++) if (state.ayahAt.has(k)) state.autoDone.add(k);
+      select(i, false);
+    }
+    setBar((t / dur) * 100);
+    paintRem();
+    if (a.paused) toast(sec > 0 ? `Maju ${sec} detik` : `Mundur ${-sec} detik`, 1400);
+  }
+
   // geser rel waktu: lompat ke posisi audio, tanpa memutar ulang tilawah terlewati
   function seekTo(clientX) {
     const a = state.audio;
@@ -744,6 +766,7 @@
       if (state.mode !== "mp3" || !state.times.length || a.seeking || autoJob) return;
       const dur = state.audioSec || a.duration || 0;
       if (dur > 0) setBar((a.currentTime / dur) * 100);
+      paintRem();
       if (scrub) return;
       const t = a.currentTime;
       let i = state.times.length - 1;
@@ -822,12 +845,38 @@
       : state.mode === "mp3"
         ? `MP3 · kalimat ${state.idx + 1} / ${state.items.length}`
         : `belum bersuara · kalimat ${state.idx + 1} / ${state.items.length}`;
+    paintRem();
   }
 
   function setBar(p) {
     const v = Math.min(100, Math.max(0, p));
     ui.pBar.style.width = v.toFixed(2) + "%";
     ui.pProg?.setAttribute("aria-valuenow", String(Math.round(v)));
+  }
+
+  function clock(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = String(s % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
+  }
+
+  // sisa waktu di pemutar
+  let remLast = -1;
+  function paintRem() {
+    if (!ui.pRem) return;
+    if (state.mode !== "mp3" || !state.audioSec) {
+      remLast = -1;
+      ui.pRem.hidden = true;
+      ui.pRem.textContent = "";
+      return;
+    }
+    const left = Math.max(0, Math.round(state.audioSec - (state.audio?.currentTime || 0)));
+    ui.pRem.hidden = false;
+    if (left === remLast) return;
+    remLast = left;
+    ui.pRem.textContent = clock(left);
   }
 
   function savePos() {
@@ -1004,8 +1053,8 @@
   /* ---------------- event ---------------- */
   bindSeek();
   ui.cPlay.onclick = toggle;
-  ui.cPrev.onclick = () => step(-1);
-  ui.cNext.onclick = () => step(1);
+  ui.cPrev.onclick = () => skip(-15);
+  ui.cNext.onclick = () => skip(30);
   ui.cChPrev.onclick = () => chapterStep(-1);
   ui.cChNext.onclick = () => chapterStep(1);
   ui.rPrev.onclick = () => chapterStep(-1);
