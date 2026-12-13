@@ -19,6 +19,7 @@
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
     cPlay: $("#cPlay"), cPrev: $("#cPrev"), cNext: $("#cNext"),
+    cChPrev: $("#cChPrev"), cChNext: $("#cChNext"),
     pProg: $("#pProg"),
     cRate: $("#cRate"),
     drawer: $("#drawer"), drawerList: $("#drawerList"),
@@ -961,8 +962,12 @@
   /* tombol navigasi bab: nama bab tujuan + status aktif */
   function updateChapterNav() {
     const n = state.chapters.findIndex((c) => c.id === state.id);
-    paintNav(ui.rPrev, n > 0 ? state.chapters[n - 1] : null, "Awal buku");
-    paintNav(ui.rNext, state.chapters[n + 1] || null, "Akhir buku");
+    const prev = n > 0 ? state.chapters[n - 1] : null;
+    const next = state.chapters[n + 1] || null;
+    paintNav(ui.rPrev, prev, "Awal buku");
+    paintNav(ui.rNext, next, "Akhir buku");
+    if (ui.cChPrev) ui.cChPrev.disabled = !prev;
+    if (ui.cChNext) ui.cChNext.disabled = !next;
   }
 
   function paintNav(btn, ch, empty) {
@@ -1001,6 +1006,8 @@
   ui.cPlay.onclick = toggle;
   ui.cPrev.onclick = () => step(-1);
   ui.cNext.onclick = () => step(1);
+  ui.cChPrev.onclick = () => chapterStep(-1);
+  ui.cChNext.onclick = () => chapterStep(1);
   ui.rPrev.onclick = () => chapterStep(-1);
   ui.rNext.onclick = () => chapterStep(1);
   $("#startBtn").onclick = () => {
