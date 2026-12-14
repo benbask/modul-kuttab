@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modul Kuttab &amp; Madrasah — Audiobook Interaktif</title>
 <meta name="description" content="Audiobook interaktif Modul Kuttab & Madrasah: teks tersorot mengikuti suara, per bab.">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#0c0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9a227'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23141614'%3EMK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261213-10">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261214-2">
 </head>
 <body>
 <div class="app">
 
   <header class="top">
-    <button id="menuBtn" class="icon-btn" aria-label="Daftar bab">☰</button>
+    <button id="menuBtn" class="icon-btn" aria-label="Daftar bab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <a href="#/" class="brand">
       <span class="brand-mark">MK</span>
       <span class="brand-text">
@@ -24,8 +27,11 @@
       </span>
     </a>
     <div class="top-actions">
-      <button id="sizeBtn" class="icon-btn" aria-label="Ukuran huruf">A</button>
-      <button id="themeBtn" class="icon-btn" aria-label="Ganti tema">☾</button>
+      <button id="sizeBtn" class="icon-btn" aria-label="Ukuran huruf"><span aria-hidden="true">A</span></button>
+      <button id="themeBtn" class="icon-btn" aria-label="Ganti tema">
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
+      </button>
     </div>
   </header>
 
@@ -35,12 +41,14 @@
       <div class="hero">
         <div class="hero-cover"><img src="assets/img/cover.jpg" alt="Sampul Modul Kuttab &amp; Madrasah" width="900" height="1380"></div>
         <div class="hero-text">
-          <p class="eyebrow">Audiobook interaktif</p>
           <h1>Modul Kuttab<br><em>&amp; Madrasah</em></h1>
           <p id="heroAuthor" class="byline"></p>
-          <p class="lede">Teks buku utuh, dibacakan narator Sadaltager. Kalimat yang sedang dibaca ikut tersorot. Bab yang rekamannya belum selesai masih bisa dibaca, tetapi belum bersuara.</p>
+          <p class="lede">Teks buku utuh, dibacakan narator Sadaltager. Kalimat yang sedang dibaca ditandai garis di bawahnya. Bab yang rekamannya belum selesai tetap bisa dibaca, hanya belum bersuara.</p>
           <div class="hero-cta">
-            <button id="startBtn" class="btn primary">▶ Mulai mendengarkan</button>
+            <button id="startBtn" class="btn primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Mulai mendengarkan
+            </button>
             <button id="resumeBtn" class="btn ghost" hidden>Lanjutkan</button>
           </div>
           <p id="heroStats" class="stats"></p>
@@ -54,19 +62,18 @@
     <section id="view-reader" class="view" hidden>
       <article class="reader">
         <header class="reader-head">
-          <p class="eyebrow" id="rPart"></p>
           <h1 id="rTitle"></h1>
           <p class="meta" id="rMeta"></p>
         </header>
         <div id="rText" class="prose" tabindex="0"></div>
         <footer class="reader-foot">
           <button id="rPrev" class="nav-btn nav-prev" aria-label="Bab sebelumnya">
-            <span class="nav-ico" aria-hidden="true">‹</span>
+            <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></span>
             <span class="nav-txt"><small>Sebelumnya</small><b>—</b></span>
           </button>
           <button id="rNext" class="nav-btn nav-next" aria-label="Bab berikutnya">
             <span class="nav-txt"><small>Berikutnya</small><b>—</b></span>
-            <span class="nav-ico" aria-hidden="true">›</span>
+            <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></span>
           </button>
         </footer>
       </article>
@@ -122,8 +129,10 @@
   <div id="drawer" class="drawer" hidden>
     <div class="drawer-panel">
       <div class="drawer-head">
-        <b>Daftar Bab</b>
-        <button id="drawerClose" class="icon-btn" aria-label="Tutup">✕</button>
+        <b>Daftar bab</b>
+        <button id="drawerClose" class="icon-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
       </div>
       <div id="drawerList" class="drawer-list"></div>
     </div>
@@ -131,6 +140,6 @@
 
   <div id="toast" class="toast"></div>
 </div>
-<script src="assets/app.js?v=20261213-7"></script>
+<script src="assets/app.js?v=20261214-2"></script>
 </body>
 </html>

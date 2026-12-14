@@ -15,7 +15,7 @@
     home: $("#view-home"), reader: $("#view-reader"),
     heroAuthor: $("#heroAuthor"), heroStats: $("#heroStats"),
     homeList: $("#homeList"), resumeBtn: $("#resumeBtn"),
-    rPart: $("#rPart"), rTitle: $("#rTitle"), rMeta: $("#rMeta"), rText: $("#rText"),
+    rTitle: $("#rTitle"), rMeta: $("#rMeta"), rText: $("#rText"),
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
     pRem: $("#pRem"),
@@ -53,7 +53,8 @@
   /* ---------------- util ---------------- */
   const fmtMinutes = (m) => {
     const h = Math.floor(m / 60), r = m % 60;
-    return h ? `${h} j ${r} m` : `${r} m`;
+    if (!h) return `${r} menit`;
+    return r ? `${h} jam ${r} menit` : `${h} jam`;
   };
   const num = (n) => n.toLocaleString("id-ID");
 
@@ -166,9 +167,9 @@
 
   function paintHome() {
     const b = state.book;
-    ui.heroAuthor.textContent = b.author + " · " + b.publisher + " " + b.year;
+    ui.heroAuthor.textContent = b.author + ", " + b.publisher + ", " + b.year;
     ui.heroStats.textContent =
-      `${state.chapters.length} bab · ${num(b.totalWords)} kata · ± ${fmtMinutes(b.totalMinutes)} dibacakan`;
+      `${state.chapters.length} bab, ${num(b.totalWords)} kata, sekitar ${fmtMinutes(b.totalMinutes)} dibacakan`;
 
     const last = LS.get("mk:last", null);
     if (last && last.id) {
@@ -190,7 +191,7 @@
       const sec = document.createElement("section");
       const head = document.createElement("div");
       head.className = "part-title";
-      head.innerHTML = `<h2>${name}</h2><span>${list.length} bab · ${fmtMinutes(
+      head.innerHTML = `<h2>${name}</h2><span>${list.length} bab, ${fmtMinutes(
         list.reduce((a, c) => a + c.minutes, 0)
       )}</span>`;
       const cards = document.createElement("div");
@@ -200,12 +201,14 @@
         const n = state.chapters.indexOf(ch) + 1;
         const card = document.createElement("button");
         card.className = "card";
+        if (LS.get("mk:done:" + ch.id, false)) card.classList.add("done");
         card.innerHTML = `
-          <span class="card-num">${String(n).padStart(2, "0")}</span>
+          <span class="card-num">${n}</span>
           <span class="card-body">
             <span class="card-title">${display(ch.title)}</span>
-            <span class="card-sub"><span>hal. ${ch.page}</span><span>${num(ch.words)} kata</span><span>±${ch.minutes} mnt</span><span>${state.audioMap[ch.id] ? "MP3" : "belum"}</span></span>
-          </span>`;
+            <span class="card-sub">Halaman ${ch.page}, ${num(ch.words)} kata, sekitar ${ch.minutes} menit</span>
+          </span>
+          <span class="card-state${state.audioMap[ch.id] ? "" : " is-off"}">${state.audioMap[ch.id] ? "" : "Belum bersuara"}</span>`;
         card.onclick = () => go(ch.id, true);
         cards.append(card);
       });
@@ -226,7 +229,7 @@
         const b = document.createElement("button");
         b.className = "dl-item";
         b.dataset.id = ch.id;
-        b.innerHTML = `<span>${display(ch.title)}</span><small>${state.audioMap[ch.id] ? "MP3" : "belum"}</small>`;
+        b.innerHTML = `<span>${display(ch.title)}</span>${state.audioMap[ch.id] ? "" : "<small>belum</small>"}`;
         b.onclick = () => { closeDrawer(); go(ch.id, true); };
         ui.drawerList.append(b);
       });
@@ -282,9 +285,8 @@
     ui.home.hidden = true;
     ui.reader.hidden = false;
     ui.player.hidden = false;
-    ui.rPart.textContent = ch.part + " · Bab " + (state.chapters.indexOf(ch) + 1);
     ui.rTitle.textContent = display(ch.title);
-    ui.rMeta.textContent = `Halaman ${ch.page} · ${num(ch.words)} kata · ± ${ch.minutes} menit`;
+    ui.rMeta.textContent = `Bab ${state.chapters.indexOf(ch) + 1}, ${ch.part}. Halaman ${ch.page}, ${num(ch.words)} kata, sekitar ${ch.minutes} menit.`;
     ui.pTitle.textContent = display(ch.title);
     ui.pStatus.textContent = "siap";
     document.title = display(ch.title) + " — Modul Kuttab";
@@ -402,6 +404,13 @@
     }
   }
 
+  const ICO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  const ICO_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.2" y="6" width="2.8" height="12" rx="1.4" fill="currentColor"/><rect x="13" y="6" width="2.8" height="12" rx="1.4" fill="currentColor"/></svg>';
+  function ayahIcon(btn, playing) {
+    btn.innerHTML = playing ? ICO_PAUSE : ICO_PLAY;
+    btn.setAttribute("aria-label", playing ? "Jeda tilawah ayat" : "Putar tilawah ayat");
+  }
+
   function ayahBlock(a) {
     const fig = document.createElement("figure");
     fig.className = "ayah" + (a.kind === "hadis" ? " hadis" : "");
@@ -439,7 +448,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "ayah-play";
-    btn.textContent = "▶";
+    ayahIcon(btn, false);
     btn.title = "Putar tilawah";
     btn.setAttribute("aria-label", "Putar tilawah ayat");
     btn.onclick = () => playAyahs(a.audio, btn, lines);
@@ -462,7 +471,7 @@
     ayahAudio.pause();
     ayahAudio.removeAttribute("src");
     ayahJob.btn.classList.remove("on");
-    ayahJob.btn.textContent = "▶";
+    ayahIcon(ayahJob.btn, false);
     for (const p of ayahJob.lines) p.classList.remove("on");
     ayahJob = null;
   }
@@ -476,7 +485,7 @@
     const job = { files, i: 0, btn, lines };
     ayahJob = job;
     btn.classList.add("on");
-    btn.textContent = "❚❚";
+    ayahIcon(btn, true);
 
     const step = () => {
       if (ayahJob !== job) return;
@@ -538,7 +547,7 @@
       for (const p of job.cur.lines) p.classList.remove("on");
       if (job.cur.btn) {
         job.cur.btn.classList.remove("on");
-        job.cur.btn.textContent = "▶";
+        ayahIcon(job.cur.btn, false);
       }
     }
   }
@@ -595,19 +604,19 @@
         for (const p of job.cur.lines) p.classList.remove("on");
         if (job.cur.btn) {
           job.cur.btn.classList.remove("on");
-          job.cur.btn.textContent = "▶";
+          ayahIcon(job.cur.btn, false);
         }
       }
       job.cur = b;
       if (b.btn) {
         b.btn.classList.add("on");
-        b.btn.textContent = "❚❚";
+        ayahIcon(b.btn, true);
       }
       const r = b.fig.getBoundingClientRect();
       if (r.top < 90 || r.bottom > window.innerHeight - 110) {
         b.fig.scrollIntoView({ block: "center", behavior: "smooth" });
       }
-      ui.pStatus.textContent = "tilawah · " + (b.a.ref || "ayat");
+      ui.pStatus.textContent = "Tilawah " + (b.a.ref || "ayat");
       toast("Tilawah " + (b.a.ref || "ayat") + " — narasi dijeda", 2200);
     };
 
@@ -822,8 +831,8 @@
     ui.pStatus.textContent = !state.items.length
       ? "tanpa teks"
       : state.mode === "mp3"
-        ? `MP3 · kalimat ${state.idx + 1} / ${state.items.length}`
-        : `belum bersuara · kalimat ${state.idx + 1} / ${state.items.length}`;
+        ? `MP3, kalimat ${state.idx + 1} dari ${state.items.length}`
+        : `belum bersuara, kalimat ${state.idx + 1} dari ${state.items.length}`;
     paintRem();
   }
 
@@ -1010,7 +1019,7 @@
   /* ---------------- tema, ukuran huruf ---------------- */
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    $("#themeBtn").textContent = t === "light" ? "☀" : "☾";
+    $("#themeBtn").setAttribute("aria-label", t === "light" ? "Pakai tema gelap" : "Pakai tema terang");
     document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f6f3ec" : "#0c0e11";
   }
   function cycleSize() {
