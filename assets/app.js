@@ -201,14 +201,14 @@
         const n = state.chapters.indexOf(ch) + 1;
         const card = document.createElement("button");
         card.className = "card";
-        if (LS.get("mk:done:" + ch.id, false)) card.classList.add("done");
         card.innerHTML = `
           <span class="card-num">${n}</span>
           <span class="card-body">
             <span class="card-title">${display(ch.title)}</span>
-            <span class="card-sub">Halaman ${ch.page}, ${num(ch.words)} kata, sekitar ${ch.minutes} menit</span>
-          </span>
-          <span class="card-state${state.audioMap[ch.id] ? "" : " is-off"}">${state.audioMap[ch.id] ? "" : "Belum bersuara"}</span>`;
+            <span class="card-sub">Halaman ${ch.page}, ${num(ch.words)} kata, sekitar ${ch.minutes} menit${
+              state.audioMap[ch.id] ? "" : `<span class="card-off">Belum bersuara</span>`
+            }</span>
+          </span>`;
         card.onclick = () => go(ch.id, true);
         cards.append(card);
       });
@@ -1032,7 +1032,10 @@
 
   function drawerActive(id) {
     ui.drawerList.querySelectorAll(".dl-item").forEach((b) => {
-      b.classList.toggle("active", b.dataset.id === id);
+      const on = b.dataset.id === id;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
     });
   }
   function openDrawer() { ui.drawer.hidden = false; }
