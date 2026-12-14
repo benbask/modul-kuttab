@@ -344,7 +344,12 @@
     state.ayahAt = new Map();
     state.autoDone = new Set();
 
-    data.paragraphs.forEach((para) => {
+    const figures = Array.isArray(data.figures)
+      ? data.figures.filter((f) => f && Array.isArray(f.items) && f.items.length)
+      : [];
+
+    data.paragraphs.forEach((para, pi) => {
+      figures.filter((f) => f.before === pi).forEach((f) => ui.rText.append(flowFigure(f)));
       const p = document.createElement("p");
       const blocks = [];
       const ss = splitSentences(para);
@@ -409,6 +414,27 @@
   function ayahIcon(btn, playing) {
     btn.innerHTML = playing ? ICO_PAUSE : ICO_PLAY;
     btn.setAttribute("aria-label", playing ? "Jeda tilawah ayat" : "Putar tilawah ayat");
+  }
+
+  function flowFigure(f) {
+    const fig = document.createElement("figure");
+    fig.className = "flow";
+    fig.setAttribute("role", "img");
+    fig.setAttribute("aria-label", "Skema alur: " + f.items.join(", lalu "));
+    f.items.forEach((label, i) => {
+      if (i) {
+        const arrow = document.createElement("span");
+        arrow.className = "flow-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.innerHTML = '<svg viewBox="0 0 28 12"><path d="M1 6h24M20.5 1.5 27 6l-6.5 4.5"/></svg>';
+        fig.append(arrow);
+      }
+      const node = document.createElement("span");
+      node.className = "flow-node";
+      node.textContent = label;
+      fig.append(node);
+    });
+    return fig;
   }
 
   function ayahBlock(a) {

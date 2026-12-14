@@ -241,6 +241,20 @@ main{max-width:1080px;margin:0 auto;padding:0 20px}
   border:1px solid var(--line);vertical-align:middle;
 }
 .prose .ayah.hadis .ayah-body{font-size:calc(var(--prose) * 1.1);line-height:2}
+/* ============ skema alur ============ */
+.prose .flow{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  margin:38px 0;padding:0;border:0;background:none;
+}
+.prose .flow .flow-node{
+  font-family:var(--sans);font-size:var(--t-md);font-weight:600;
+  letter-spacing:.02em;color:var(--text);
+}
+.prose .flow .flow-arrow{display:flex;align-items:center;color:var(--muted)}
+.prose .flow .flow-arrow svg{
+  width:44px;height:15px;fill:none;stroke:currentColor;
+  stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;
+}
 /* ============ navigasi bab (liquid glass, iOS 26) ============ */
 .reader-foot{
   position:relative;margin:52px 0 4px;padding:0;border-top:0;
@@ -469,6 +483,8 @@ html[data-theme="light"] .player-progress::before{background:rgba(29,35,32,.12)}
   .home-list{margin-top:32px}
   .card{gap:12px;padding:12px 8px}
   .reader-foot{grid-template-columns:1fr;gap:10px}
+  .prose .flow{gap:12px}
+  .prose .flow .flow-arrow svg{width:32px}
   .nav-btn{padding:10px 15px;min-height:52px}
   .nav-txt b{font-size:var(--t-sm)}
   :root{--prose:17.5px}
