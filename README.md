@@ -19,8 +19,9 @@ index.html              halaman utama (beranda + pembaca)
 assets/style.css        tampilan (tema gelap/terang, responsif)
 assets/app.js           logika pembaca (MP3 + TTS perangkat)
 assets/audio/chapters/  rekaman MP3 per bab (48 kbps, mono) + *.times.json (detik mulai tiap kalimat)
+assets/audio/judul/     rekaman MP3 judul bab (diputar sekali sebelum kalimat pertama)
 data/book.json          daftar bab, jumlah kata, estimasi durasi
-data/audio.json         manifest rekaman: { "ch-XX": { t: detik, b: byte, voice } }
+data/audio.json         manifest rekaman: { "ch-XX": { t: detik, b: byte, j: byte judul, voice } }
 data/chapters/ch-XX.json  teks per bab (paragraf)
 ```
 

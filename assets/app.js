@@ -15,7 +15,7 @@
     home: $("#view-home"), reader: $("#view-reader"),
     heroAuthor: $("#heroAuthor"), heroStats: $("#heroStats"),
     homeList: $("#homeList"), resumeBtn: $("#resumeBtn"),
-    rTitle: $("#rTitle"), rMeta: $("#rMeta"), rText: $("#rText"),
+    rTitle: $("#rTitle"), rTitleBtn: $("#rTitleBtn"), rMeta: $("#rMeta"), rText: $("#rText"),
     rPrev: $("#rPrev"), rNext: $("#rNext"),
     player: $("#player"), pTitle: $("#pTitle"), pStatus: $("#pStatus"), pBar: $("#pBar"),
     pRem: $("#pRem"),
@@ -47,7 +47,10 @@
     pendingPlay: false,
     mode: "none",
     audio: null,
+    audioId: null,
     audioSec: 0,
+    intro: null,
+    titleAudio: null,
   };
 
   /* ---------------- util ---------------- */
@@ -286,6 +289,11 @@
     ui.reader.hidden = false;
     ui.player.hidden = false;
     ui.rTitle.textContent = display(ch.title);
+    const titleLabel = titleSrc()
+      ? "Putar judul bab: " + display(ch.title) + ", lalu mulai kalimat pertama"
+      : "Mulai dari kalimat pertama";
+    ui.rTitleBtn?.setAttribute("aria-label", titleLabel);
+    ui.rTitleBtn?.setAttribute("title", titleLabel);
     ui.rMeta.textContent = `Bab ${state.chapters.indexOf(ch) + 1}, ${ch.part}. Halaman ${ch.page}, ${num(ch.words)} kata, sekitar ${ch.minutes} menit.`;
     ui.pTitle.textContent = display(ch.title);
     ui.pStatus.textContent = "siap";
@@ -313,18 +321,23 @@
       } catch {}
     }
     const saved = LS.get("mk:pos:" + id, null);
+    const fresh = !saved || ((saved.idx ?? 0) === 0 && !Number(saved.t));
     select(Math.min(saved?.idx ?? 0, Math.max(0, state.items.length - 1)), false);
     if (state.mode === "mp3") {
       const a = ensureAudio();
       const src = `assets/audio/chapters/${id}.mp3?b=${info.b || 0}`;
       if (!a.src.endsWith(src)) a.src = src;
+      state.audioId = id;
       a.playbackRate = state.rate;
       const t = Number(saved?.t);
       a.currentTime = t > 0 && t < state.audioSec - 2 ? t : (state.times[state.idx] || 0);
     }
     updateBar();
 
-    if (play) speak(state.idx);
+    if (play) {
+      // mulai dari awal → judul bab dulu, baru kalimat pertama
+      if (fresh && !playIntro(() => speak(0))) speak(state.idx);
+    }
     if (location.hash !== "#/" + id) {
       state.suppressHash = true;
       location.hash = "#/" + id;
@@ -696,6 +709,12 @@
     const a = state.audio;
     const dur = state.audioSec || a?.duration || 0;
     if (!a || !dur) return;
+    if (state.intro) {
+      cancelIntro();
+      state.playing = false;
+      state.paused = true;
+      paintPlay(false);
+    }
     const r = ui.pProg.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
     const t = ratio * dur;
@@ -732,12 +751,104 @@
     });
   }
 
+  /* ---------------- intro judul bab ---------------- */
+  // File judul terpisah: diputar sampai selesai, lalu lanjut ke kalimat pertama.
+  function titleSrc() {
+    const info = state.audioMap[state.id];
+    return info && Number(info.j) > 0 ? `assets/audio/judul/${state.id}.mp3?b=${info.j}` : "";
+  }
+
+  function ensureTitleAudio() {
+    if (state.titleAudio) return state.titleAudio;
+    const a = new Audio();
+    a.preload = "metadata";
+    a.addEventListener("play", () => {
+      if (!state.intro) return;
+      state.playing = true;
+      state.paused = false;
+      paintPlay(true);
+      updateBar();
+    });
+    a.addEventListener("pause", () => {
+      if (!state.intro || a.ended) return;
+      state.playing = false;
+      state.paused = true;
+      paintPlay(false);
+    });
+    a.addEventListener("ended", () => {
+      const intro = state.intro;
+      if (!intro || intro.audio !== a) return;
+      state.intro = null;
+      state.playing = false;
+      paintPlay(false);
+      if (intro.next) intro.next();
+    });
+    a.addEventListener("error", () => {
+      const intro = state.intro;
+      if (!intro || intro.audio !== a) return;
+      state.intro = null;
+      state.playing = false;
+      paintPlay(false);
+      if (intro.next) intro.next();
+    });
+    state.titleAudio = a;
+    return a;
+  }
+
+  function cancelIntro() {
+    const intro = state.intro;
+    if (!intro) return;
+    state.intro = null;
+    try { intro.audio.pause(); } catch {}
+  }
+
+  // true = intro tersedia dan mulai diputar; false = tidak ada file judul
+  function playIntro(next) {
+    const src = titleSrc();
+    if (!src) return false;
+    const a = ensureTitleAudio();
+    state.intro = { audio: a, next };
+    if (!a.src.endsWith(src)) a.src = src;
+    a.playbackRate = state.rate;
+    try { a.currentTime = 0; } catch {}
+    state.playing = true;
+    state.paused = false;
+    paintPlay(true);
+    updateBar();
+    a.play().catch(() => {
+      if (!state.intro || state.intro.audio !== a) return;
+      state.intro = null;
+      state.playing = false;
+      paintPlay(false);
+      updateBar();
+      toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
+    });
+    return true;
+  }
+
+  function playFromStart() {
+    if (!state.items.length) return;
+    autoSession++;
+    stopAutoAyah();
+    stopAyah();
+    cancelIntro();
+    if (state.audio) {
+      state.audio.pause();
+      state.audio.currentTime = 0;
+    }
+    state.playing = false;
+    state.paused = false;
+    select(0, false);
+    if (state.mode !== "mp3") { belumBersuara(); return; }
+    if (!playIntro(() => speak(0))) speak(0);
+  }
+
   function ensureAudio() {
     if (state.audio) return state.audio;
     const a = new Audio();
     a.preload = "metadata";
     a.addEventListener("play", () => {
-      if (autoJob) return;
+      if (autoJob || state.intro) return;
       if (state.id) {
         state.playing = true;
         state.paused = false;
@@ -745,7 +856,7 @@
       }
     });
     a.addEventListener("pause", () => {
-      if (autoJob) return;
+      if (autoJob || state.intro) return;
       if (state.id && !a.ended) {
         state.playing = false;
         state.paused = true;
@@ -854,7 +965,9 @@
       ? (state.audio.currentTime / dur) * 100
       : state.items.length ? ((state.idx + 1) / state.items.length) * 100 : 0;
     setBar(p);
-    ui.pStatus.textContent = !state.items.length
+    ui.pStatus.textContent = state.intro
+      ? "judul bab"
+      : !state.items.length
       ? "tanpa teks"
       : state.mode === "mp3"
         ? `MP3, kalimat ${state.idx + 1} dari ${state.items.length}`
@@ -895,7 +1008,9 @@
 
   function savePos() {
     if (!state.id) return;
-    const t = state.mode === "mp3" && state.audio ? Math.floor(state.audio.currentTime) : undefined;
+    const t = state.mode === "mp3" && state.audio && state.audioId === state.id
+      ? Math.floor(state.audio.currentTime)
+      : undefined;
     LS.set("mk:pos:" + state.id, { idx: state.idx, t, at: Date.now() });
     LS.set("mk:last", { id: state.id, idx: state.idx, at: Date.now() });
   }
@@ -903,6 +1018,7 @@
   function speak(i) {
     if (!state.items.length) return;
     if (state.mode !== "mp3") { belumBersuara(); return; }
+    cancelIntro();
     speakMp3(i);
   }
 
@@ -945,6 +1061,7 @@
   function stop() {
     autoSession++;
     stopAutoAyah();
+    cancelIntro();
     if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = false;
@@ -954,7 +1071,8 @@
 
   function pause() {
     cancelAutoAyah();
-    if (state.audio) state.audio.pause();
+    if (state.intro) state.intro.audio.pause();
+    else if (state.audio) state.audio.pause();
     state.playing = false;
     state.paused = true;
     paintPlay(false);
@@ -963,6 +1081,14 @@
 
   function toggle() {
     if (autoJob) { cancelAutoAyah(); return; }
+    if (state.intro) {
+      const a = state.intro.audio;
+      if (a.paused) a.play().catch(() => {
+        toast("Ketuk tombol putar lagi untuk mengizinkan suara.");
+      });
+      else a.pause();
+      return;
+    }
     if (state.mode === "mp3") {
       const a = ensureAudio();
       if (!a.src) { speak(state.idx); return; }
@@ -1006,6 +1132,7 @@
     if (!state.items.length) return;
     const wasPlaying = state.playing;
     if (autoJob) { autoSession++; stopAutoAyah(); }
+    if (state.intro) { cancelIntro(); state.playing = false; state.paused = false; paintPlay(false); }
     const target = Math.max(0, Math.min(state.idx + delta, state.items.length - 1));
     if (wasPlaying) {
       speak(target);
@@ -1070,6 +1197,7 @@
   /* ---------------- event ---------------- */
   bindSeek();
   ui.cPlay.onclick = toggle;
+  if (ui.rTitleBtn) ui.rTitleBtn.onclick = playFromStart;
   ui.cPrev.onclick = () => step(-1);
   ui.cNext.onclick = () => step(1);
   ui.cChPrev.onclick = () => chapterStep(-1);
@@ -1109,7 +1237,10 @@
     else if (e.key === "Escape") closeDrawer();
   });
 
-  window.addEventListener("beforeunload", () => { if (state.audio) state.audio.pause(); });
+  window.addEventListener("beforeunload", () => {
+    if (state.audio) state.audio.pause();
+    if (state.titleAudio) state.titleAudio.pause();
+  });
 
   // terapkan preferensi
   applyTheme(localStorage.getItem("mk:theme") || "dark");
