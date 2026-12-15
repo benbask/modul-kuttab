@@ -310,7 +310,7 @@
     if (state.mode === "mp3") {
       // timing per kalimat hasil alignment (jeda napas) bila tersedia
       try {
-        const r = await fetch(`assets/audio/chapters/${id}.times.json`, { cache: "no-cache" });
+        const r = await fetch(`assets/audio/chapters/${id}.times.json?b=${info.b || 0}`, { cache: "no-cache" });
         if (r.ok) {
           const j = await r.json();
           if (Array.isArray(j.times) && j.times.length === state.items.length) {

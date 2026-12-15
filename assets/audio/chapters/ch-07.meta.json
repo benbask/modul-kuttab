@@ -2,9 +2,9 @@
   "id": "ch-07",
   "voice": "Sadaltager",
   "model": "gemini-3.8-flash-tts",
-  "style": "calm, warm, engaging Indonesian audiobook narrator; clear articulation, natural pacing, slight gravity, not dramatic",
+  "style": "calm, warm, clear narrator",
   "chunks": 7,
-  "chars": 37342,
-  "seconds": 2867,
-  "bytes": 17205357
+  "chars": 37259,
+  "seconds": 2733,
+  "bytes": 16400253
 }
